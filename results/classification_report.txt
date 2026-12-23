@@ -1,0 +1,20 @@
+CSI CNN-LSTM TEST RESULTS
+Dataset: HTML-matched synthetic CSI; not real ESP32 measurements.
+
+Test loss: 0.069575
+Test accuracy: 0.980000
+Macro precision: 0.981818
+Macro recall: 0.980000
+Macro F1-score: 0.979950
+
+              precision    recall  f1-score   support
+
+       empty     1.0000    1.0000    1.0000        30
+    entering     0.9091    1.0000    0.9524        30
+     walking     1.0000    1.0000    1.0000        30
+    standing     1.0000    1.0000    1.0000        30
+     leaving     1.0000    0.9000    0.9474        30
+
+    accuracy                         0.9800       150
+   macro avg     0.9818    0.9800    0.9799       150
+weighted avg     0.9818    0.9800    0.9799       150

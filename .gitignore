@@ -1,5 +1,6 @@
 ﻿# Python cache
 __pycache__/
+**/__pycache__/
 *.py[cod]
 .pytest_cache/
 
@@ -21,22 +22,16 @@ env/
 # Temporary files
 *.log
 *.tmp
+tempCodeRunnerFile.py
 .DS_Store
 Thumbs.db
 
 # Node dependencies
 node_modules/
 
+# Generated large datasets
+data/processed_csi_dataset.csv
+data/prepared_csi_dataset.npz
+
 # Temporary model checkpoints
 *.ckpt
-
-# Large generated dataset
-data/processed_csi_dataset.csv
-
-# Python cache files
-**/__pycache__/
-*.pyc
-
-# Temporary files
-*.log
-*.tmp
