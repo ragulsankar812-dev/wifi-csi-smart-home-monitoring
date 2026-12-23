@@ -1,0 +1,23 @@
+CSI SIGNAL PROCESSING SUMMARY
+==============================
+Input file: C:\Users\RAGUL S\Documents\WiFi_Sensing_Project\data\synthetic_csi_dataset.csv
+Output file: C:\Users\RAGUL S\Documents\WiFi_Sensing_Project\data\processed_csi_dataset.csv
+Total processed rows: 160000
+Signal groups processed: 1600
+Missing amplitude/phase values interpolated: 0
+Filter: Savitzky-Golay, requested window=11, polynomial order=2
+Phase handling: unwrap -> Savitzky-Golay -> wrap to [-pi, pi]
+
+Windows per activity:
+  empty: 20
+  entering: 20
+  leaving: 20
+  standing: 20
+  walking: 20
+
+Unique subcarrier counts per activity/window: [16]
+Time-step counts per signal group: [100]
+Signal rows per group: [100]
+Duplicate sample rows found: 0
+
+Note: This dataset is synthetic; processing results do not validate live ESP32 CSI sensing.

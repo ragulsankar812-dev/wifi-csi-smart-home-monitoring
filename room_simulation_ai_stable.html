@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wi-Fi CSI 3D Smart Home Lab — CNN-LSTM Connected</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#050c16;--panel:#0b1726;--panel2:#0f2035;--line:rgba(145,192,232,.16);--cyan:#43e3ed;--blue:#5b9dff;--green:#54e6a5;--amber:#ffbf69;--red:#ff5c77;--purple:#b589ff;--text:#edf5ff;--muted:#8aa5c0}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 18% 0%,#10273e 0%,#060f1c 50%,#030810 100%);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}body{padding:14px;overflow-x:hidden}.app{max-width:1680px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 12px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px;min-width:0}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#175c76,#0c2138);border:1px solid rgba(84,227,237,.45);display:grid;place-items:center;box-shadow:0 0 24px rgba(67,227,237,.18);flex:none}.logo svg{width:24px;height:24px}h1{font-size:clamp(17px,1.8vw,22px);margin:0;font-weight:750;letter-spacing:.2px}.subtitle{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:1px;text-transform:uppercase}.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--line);background:rgba(11,24,39,.82);border-radius:999px;font-size:11px;color:#c4d8ea;letter-spacing:.6px;text-transform:uppercase}.pill.alert{border-color:rgba(255,92,119,.7);background:rgba(132,20,44,.55);color:#ffd4dc;animation:pulseAlert 1s infinite}@keyframes pulseAlert{50%{box-shadow:0 0 0 5px rgba(255,92,119,.18)}}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}.dot.red{background:var(--red);box-shadow:0 0 10px var(--red)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 355px;gap:14px;align-items:start}.main-col,.side{display:flex;flex-direction:column;gap:14px;min-width:0}.side{gap:12px}.card{background:linear-gradient(155deg,rgba(15,32,53,.94),rgba(7,17,30,.96));border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 46px rgba(0,0,0,.32);overflow:hidden}.card-head{min-height:46px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap}.card-title{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#d1e4f6}.chip-row,.tabs{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.chip,.tab-btn{border:1px solid rgba(147,184,215,.22);background:rgba(12,29,46,.88);color:#a9c3da;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:650;cursor:pointer;transition:.16s;letter-spacing:.35px}.chip:hover,.tab-btn:hover{border-color:rgba(67,227,237,.52);color:#fff}.chip.active{background:rgba(18,98,124,.6);border-color:rgba(67,227,237,.68);color:#ebfdff}.tab-btn{border-color:transparent;background:rgba(10,24,39,.72);color:var(--muted);padding:5px 10px;border-radius:8px;font-size:11px}.tab-btn.active{background:linear-gradient(120deg,rgba(16,102,126,.68),rgba(24,78,120,.68));border-color:rgba(67,227,237,.5);color:#fff}
+.viewport-wrap{position:relative;width:100%;aspect-ratio:16/9;min-height:360px;background:#060f1a;overflow:hidden}#scene3d{display:block;width:100%;height:100%;cursor:grab;touch-action:none}#scene3d.orbiting{cursor:grabbing}.hud-top-left,.hud-top-right{position:absolute;top:12px;pointer-events:none;background:rgba(6,17,29,.74);backdrop-filter:blur(8px);border:1px solid rgba(140,185,220,.22);border-radius:11px;padding:8px 12px}.hud-top-left{left:12px}.hud-top-right{right:12px;text-align:right}.hud-k{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700}.hud-v{font-size:13px;font-weight:750;color:#e8f6ff;margin-top:2px;font-variant-numeric:tabular-nums}.cam-bar{position:absolute;bottom:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap;background:rgba(6,17,29,.76);backdrop-filter:blur(8px);border:1px solid rgba(140,185,220,.22);border-radius:10px;padding:5px}.cam-btn{border:1px solid transparent;background:transparent;color:#b2cae0;padding:4px 8px;border-radius:7px;font-size:10px;font-weight:650;cursor:pointer;transition:.15s}.cam-btn:hover{color:#fff;background:rgba(67,227,237,.14)}.cam-btn.active{background:rgba(18,102,128,.72);border-color:rgba(67,227,237,.55);color:#fff}.scene-foot{padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}.legend{display:flex;gap:12px;flex-wrap:wrap}.legend span{display:inline-flex;align-items:center;gap:5px}.swatch{width:12px;height:3px;border-radius:3px;display:inline-block}
+.analyzer-body{padding:12px 14px 14px}.analyzer-canvas-wrap{position:relative;height:170px;background:#05111d;border:1px solid rgba(145,190,228,.13);border-radius:11px;overflow:hidden}#analyzerCanvas{width:100%;height:100%;display:block}.analyzer-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:10px;color:var(--muted);gap:8px;flex-wrap:wrap}
+.panel{padding:14px}.panel-label{font-size:10px;text-transform:uppercase;letter-spacing:1.25px;color:var(--muted);font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}.activity-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.activity-name{font-size:22px;font-weight:750;letter-spacing:-.4px;margin:0}.activity-name.danger{color:var(--red)}.activity-name.activity-change{animation:activityFlash .78s ease-out}@keyframes activityFlash{0%{transform:scale(1);filter:brightness(1);text-shadow:0 0 0 transparent}22%{transform:scale(1.07);filter:brightness(1.8);text-shadow:0 0 18px currentColor}55%{transform:scale(1.02);filter:brightness(1.35);text-shadow:0 0 10px currentColor}100%{transform:scale(1);filter:brightness(1);text-shadow:0 0 0 transparent}}.activity-desc{color:var(--muted);font-size:11.5px;line-height:1.45;margin-top:5px}.confidence{font-size:20px;font-weight:750;color:var(--green);font-variant-numeric:tabular-nums}.bar{height:6px;background:#192e44;border-radius:20px;overflow:hidden;margin-top:8px}.bar-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#25b7d7,#55e8ac);transition:width .25s ease}.bar-fill.danger{background:linear-gradient(90deg,#ff7b54,#ff4769)}.prob-list{display:flex;flex-direction:column;gap:6px;margin-top:12px}.prob-row{display:grid;grid-template-columns:78px 1fr 38px;align-items:center;gap:8px;font-size:10.5px}.prob-name{color:#b8cee2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prob-track{height:5px;background:#16293d;border-radius:99px;overflow:hidden}.prob-fill{height:100%;background:var(--cyan);border-radius:99px;transition:width .2s ease}.prob-val{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:rgba(4,14,25,.5);border:1px solid rgba(150,190,225,.11);padding:9px 10px;border-radius:11px;min-width:0}.metric .k{font-size:9px;color:var(--muted);letter-spacing:.9px;text-transform:uppercase}.metric .v{font-size:17px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}.metric .u{font-size:10px;color:#85a0bb;margin-left:3px;font-weight:500}.param-grid{display:flex;flex-direction:column;gap:10px}.param-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:#c4d7e8}.param-row select,.controlbar select{background:#0f2338;color:#e2f1ff;border:1px solid rgba(147,184,215,.24);padding:5px 8px;border-radius:7px;font-size:11px;outline:none}.range-wrap{display:flex;align-items:center;gap:8px;width:160px}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}.range-val{min-width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--cyan);font-weight:650}.log-list{max-height:118px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}.log-item{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;padding:6px 8px;background:rgba(5,16,28,.54);border-left:2px solid var(--cyan);border-radius:6px;color:#c7daec}.log-item.warn{border-left-color:var(--red);background:rgba(95,18,36,.36);color:#ffd4dc}.log-time{color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.controlbar{margin-top:14px;padding:12px 14px;background:linear-gradient(150deg,rgba(15,32,53,.95),rgba(8,19,32,.96));border:1px solid var(--line);border-radius:15px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.control-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.btn{border:1px solid rgba(147,184,215,.2);background:#12263b;color:#cfe0f0;padding:8px 11px;border-radius:9px;font-size:11px;font-weight:650;cursor:pointer;transition:.16s;white-space:nowrap}.btn:hover{border-color:rgba(67,227,237,.58);background:#183753;transform:translateY(-1px)}.btn.active{background:linear-gradient(120deg,#12627a,#174c70);border-color:rgba(67,227,237,.68);color:#fff;box-shadow:0 0 14px rgba(67,227,237,.16)}.btn.fall-btn.active{background:linear-gradient(120deg,#98213d,#6b152a);border-color:rgba(255,92,119,.78)}.btn.primary{background:linear-gradient(120deg,#087d91,#1764a0);border-color:rgba(67,227,237,.45);color:#fff}.btn.record{background:#3a1c2a;border-color:rgba(255,113,136,.35);color:#ffc2cc}.btn.record.recording{background:#851d3a;color:#fff;animation:pulseAlert 1s infinite}.tiny-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-right:2px}.notice{margin-top:10px;color:#7590aa;font-size:10.5px;line-height:1.5;text-align:center}.notice strong{color:#a7bdd2}.toast-wrap{position:fixed;bottom:18px;right:18px;z-index:50;display:flex;flex-direction:column;gap:8px;pointer-events:none}.toast{background:rgba(10,26,44,.96);border:1px solid rgba(67,227,237,.48);color:#eaf6ff;padding:10px 14px;border-radius:10px;font-size:12px;box-shadow:0 10px 28px rgba(0,0,0,.45)}.simulation-note{color:#7995af;font-size:10px;line-height:1.45;margin-top:5px}.ai-status{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:7px}.ai-status .dot{width:7px;height:7px}.ai-result{font-size:21px;font-weight:750;color:#edf5ff;margin:3px 0}.ai-meta{font-size:11px;color:var(--muted);line-height:1.5}.ai-probs{display:flex;flex-direction:column;gap:6px;margin-top:10px}.ai-prob{display:grid;grid-template-columns:75px 1fr 43px;gap:7px;align-items:center;font-size:10px}.ai-prob-track{height:5px;background:#16293d;border-radius:99px;overflow:hidden}.ai-prob-fill{height:100%;background:var(--purple);border-radius:99px}.ai-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}.ai-actions .btn{padding:6px 9px}
+@media(max-width:1120px){.layout{grid-template-columns:minmax(0,1fr) 315px}}@media(max-width:860px){body{padding:10px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:first-child{grid-column:1/-1}}@media(max-width:560px){.side{grid-template-columns:1fr}.side .card:first-child{grid-column:auto}.control-group{width:100%}.viewport-wrap{min-height:300px}.hud-top-right{top:80px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#70f3f2" stroke-width="1.8" stroke-linecap="round"><path d="M3 8.5a13 13 0 0 1 18 0M6.5 12a8 8 0 0 1 11 0M10 15.5a3 3 0 0 1 4 0"/><circle cx="12" cy="19" r="1.2" fill="#70f3f2" stroke="none"/></svg></div><div><h1>Wi-Fi CSI 3D Smart Home Lab</h1><div class="subtitle">Interactive 3D room · human activity · simulated wireless channel</div></div></div>
+  <div class="header-right"><div class="pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusText">Simulation Online · 2.4 GHz</span></div><button class="btn" id="soundBtn" type="button">🔇 Audio Off</button><button class="btn" id="resetCamBtn" type="button">↺ Reset View</button></div>
+</header>
+<main class="layout">
+  <div class="main-col">
+    <section class="card">
+      <div class="card-head"><div class="card-title">01 / 3D Smart Home & Wireless Signal Paths</div><div class="chip-row"><button class="chip active" data-layer="fresnel" type="button">Fresnel Zones</button><button class="chip active" data-layer="multipath" type="button">Multipath Rays</button><button class="chip active" data-layer="waves" type="button">RF Pulses</button><button class="chip active" data-layer="tracker" type="button">Human Tracker</button></div></div>
+      <div class="viewport-wrap" id="viewportWrap"><canvas id="scene3d" aria-label="Interactive 3D smart home CSI simulation"></canvas><div class="hud-top-left"><div class="hud-k">Room 01 / Living Area</div><div class="hud-v" id="hudBand">2.4 GHz · 30 Subcarriers</div></div><div class="hud-top-right"><div class="hud-k">Doppler / CSI Variance</div><div class="hud-v" id="hudDoppler">+0.0 Hz · σ²=0.40</div></div><div class="cam-bar"><button class="cam-btn active" data-cam="iso" type="button">3D Perspective</button><button class="cam-btn" data-cam="top" type="button">Top-Down</button><button class="cam-btn" data-cam="link" type="button">TX → RX</button><button class="cam-btn" data-cam="close" type="button">Follow Human</button></div></div>
+      <div class="scene-foot"><div class="legend"><span><i class="swatch" style="background:#43e3ed"></i>Direct Path</span><span><i class="swatch" style="background:#54e6a5"></i>Human Scatter</span><span><i class="swatch" style="background:#b589ff"></i>Fresnel Zone</span><span><i class="swatch" style="background:#ffbf69"></i>Human Tracker</span></div><span>Drag to orbit · Scroll to zoom · Click floor to move human</span></div>
+    </section>
+    <section class="card"><div class="card-head"><div class="card-title">02 / CSI Signal Analyzer</div><div class="tabs"><button class="tab-btn active" data-tab="waterfall" type="button">Waterfall</button><button class="tab-btn" data-tab="amplitude" type="button">Amplitude</button><button class="tab-btn" data-tab="doppler" type="button">Phase & Doppler</button></div></div><div class="analyzer-body"><div class="analyzer-canvas-wrap"><canvas id="analyzerCanvas" width="1100" height="240"></canvas></div><div class="analyzer-meta"><span id="analyzerCaption">Time × subcarrier amplitude heatmap (simulated)</span><span id="dspBadge">Signal smoothing: ON</span></div></div></section>
+  </div>
+  <aside class="side">
+    <section class="card panel"><div class="panel-label"><span>03 / Activity Classifier Demo</span><span id="inferenceLatency">Demo scores</span></div><div class="activity-header"><div class="activity-name" id="activityName">Entering</div><div class="confidence" id="confidence">95.8%</div></div><div class="activity-desc" id="activityDesc">Person entering through the doorway; channel changes are increasing.</div><div class="bar"><div class="bar-fill" id="confidenceBar"></div></div><div class="prob-list" id="probList"></div><div class="simulation-note">These demo scores follow the selected animation. They are not produced by the trained CNN-LSTM.</div></section>
+    <section class="card panel"><div class="panel-label"><span>04 / CNN-LSTM Server Prediction</span><span class="ai-status"><i class="dot red" id="aiDot"></i><span id="aiConnectionText">Checking server…</span></span></div><div class="ai-result" id="aiActivity">Waiting for CSI window</div><div class="ai-meta" id="aiDescription">The page collects 200 consecutive frames with 30 subcarriers, then sends amplitude and phase to your local Flask server.</div><div class="bar"><div class="bar-fill" id="aiConfidenceBar"></div></div><div class="ai-meta" id="aiConfidenceText">Model confidence: --</div><div class="ai-probs" id="aiProbabilityList"></div><div class="ai-actions"><button class="btn" id="aiCheckBtn" type="button">Check server</button><button class="btn" id="aiClearBtn" type="button">Clear result</button></div><div class="simulation-note">Experimental inference from this page's simulated CSI. Not real ESP32 sensing or validated real-world activity detection.</div></section>
+    <section class="card panel"><div class="panel-label"><span>05 / Channel Telemetry</span><span id="linkDist">6.7 m</span></div><div class="metrics"><div class="metric"><div class="k">RSSI</div><div class="v" id="rssiVal">-45.8<span class="u">dBm</span></div></div><div class="metric"><div class="k">SNR</div><div class="v" id="snrVal">28.2<span class="u">dB</span></div></div><div class="metric"><div class="k">Doppler Shift</div><div class="v" id="dopplerVal">+3.1<span class="u">Hz</span></div></div><div class="metric"><div class="k">CSI Variance</div><div class="v" id="varVal">1.42<span class="u">σ²</span></div></div><div class="metric"><div class="k">Resp. Estimate</div><div class="v" id="respVal">--<span class="u">BPM</span></div></div><div class="metric"><div class="k">Sim. Packets</div><div class="v" id="packetsVal">1,284</div></div></div></section>
+    <section class="card panel"><div class="panel-label"><span>06 / RF & Signal Settings</span></div><div class="param-grid"><div class="param-row"><label for="bandSelect">Carrier Band</label><select id="bandSelect"><option value="2.4" selected>2.4 GHz</option><option value="5">5.0 GHz</option></select></div><div class="param-row"><label for="subcarrierSelect">Subcarriers</label><select id="subcarrierSelect"><option value="16">16 tones</option><option value="30" selected>30 tones</option><option value="52">52 tones</option></select></div><div class="param-row"><label for="noiseSlider">Noise Level</label><div class="range-wrap"><input id="noiseSlider" type="range" min="0" max="24" step="1" value="5"/><span class="range-val" id="noiseVal">5 dB</span></div></div><div class="param-row"><span>Signal Smoothing</span><button class="chip active" id="dspToggle" type="button">Smoothing ON</button></div></div><div class="simulation-note">These controls affect the illustrative channel model, not a live radio receiver. AI requests require exactly 30 subcarriers.</div></section>
+    <section class="card panel"><div class="panel-label"><span>07 / Event Feed</span><span id="logCount">0 events</span></div><div class="log-list" id="logList"></div></section>
+  </aside>
+</main>
+<section class="controlbar"><div class="control-group"><span class="tiny-label">Activity</span><button class="btn" data-mode="empty" type="button">Empty</button><button class="btn active" data-mode="entering" type="button">Entering</button><button class="btn" data-mode="walking" type="button">Walking</button><button class="btn" data-mode="sitting" type="button">Sitting</button><button class="btn" data-mode="standing" type="button">Standing</button><button class="btn fall-btn" data-mode="falling" type="button">⚠ Fall</button><button class="btn" data-mode="leaving" type="button">Leaving</button></div><div class="control-group"><button class="btn primary active" id="autoBtn" type="button">▶ Auto Demo</button><button class="btn" id="pauseBtn" type="button">Ⅱ Pause</button><span class="tiny-label">Speed</span><select id="speedSelect"><option value="0.6">0.6×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div><div class="control-group"><button class="btn" id="csvBtn" type="button">⇩ Export CSV</button><button class="btn" id="snapshotBtn" type="button">↧ Snapshot</button><button class="btn record" id="recordBtn" type="button">● Record</button></div></section>
+<div class="notice"><strong>Important:</strong> This is a visual and mathematical simulation. It does not capture actual Wi-Fi CSI packets. CNN-LSTM results are generated by the trained model from simulated amplitude/phase windows sent to the local API; they are not actual ESP32 measurements.</div>
+</div><div class="toast-wrap" id="toastWrap"></div>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas3d = $('scene3d'), viewportWrap = $('viewportWrap'), analyzer = $('analyzerCanvas'), ax = analyzer.getContext('2d');
+if (!window.THREE) { $('viewportWrap').innerHTML = '<div style="padding:30px;color:#fff">Three.js could not load. Connect to the internet and refresh this page.</div>'; return; }
+const AI_API_URL = 'http://127.0.0.1:5000';
+const MODEL_CLASSES = ['empty','entering','walking','standing','leaving'];
+const MODEL_CLASS_SET = new Set(MODEL_CLASSES);
+const AI_WINDOW_SIZE = 200;
+const AI_REQUEST_STEP = 200; // Wait for 200 fresh frames between server predictions.
+const C = {cyan:0x43e3ed,green:0x54e6a5,amber:0xffbf69,blue:0x5b9dff,purple:0xb589ff,red:0xff5c77};
+const ACTIVITIES = {
+ empty:{title:'Empty',desc:'No person is present. The simulated channel remains near its background multipath level.'},
+ entering:{title:'Entering',desc:'A person enters through the left-side doorway; the simulated channel response changes.'},
+ walking:{title:'Walking',desc:'The person crosses the living area, producing periodic changes in the illustrative channel signal.'},
+ sitting:{title:'Sitting',desc:'The person moves to the sofa and sits; small periodic motion is shown as a breathing-like effect.'},
+ standing:{title:'Standing',desc:'The person remains upright; a subtle breathing-like motion modulates the simulated signal.'},
+ falling:{title:'Fall Detected',desc:'Demo alert: the character moves to a floor-level posture. This is not a validated fall detector.'},
+ leaving:{title:'Leaving',desc:'The person walks back toward the doorway; the simulated channel returns toward baseline.'}
+};
+// Auto Demo cycles only through activities supported by the trained CNN-LSTM.
+// Sitting and falling remain available as visual-only manual demonstrations.
+const AUTO_SEQ=[['entering',5.0],['walking',5.0],['standing',5.0],['leaving',5.0],['empty',4.0]];
+const DEMO_PROBS={empty:{empty:.96,entering:.01,walking:.005,sitting:.005,standing:.01,falling:.004,leaving:.006},entering:{empty:.005,entering:.92,walking:.04,sitting:.005,standing:.005,falling:.005,leaving:.02},walking:{empty:.002,entering:.03,walking:.93,sitting:.005,standing:.01,falling:.003,leaving:.02},sitting:{empty:.01,entering:.005,walking:.01,sitting:.92,standing:.05,falling:.003,leaving:.002},standing:{empty:.01,entering:.005,walking:.01,sitting:.04,standing:.93,falling:.003,leaving:.002},falling:{empty:.005,entering:.003,walking:.005,sitting:.005,standing:.01,falling:.97,leaving:.002},leaving:{empty:.02,entering:.01,walking:.04,sitting:.003,standing:.005,falling:.002,leaving:.92}};
+const ACTIVITY_COLORS={empty:'#8aa5c0',entering:'#43e3ed',walking:'#54e6a5',sitting:'#b589ff',standing:'#5b9dff',falling:'#ff5c77',leaving:'#ffbf69'};
+const state={mode:'entering',auto:true,paused:false,speed:1,time:0,elapsed:0,lastTs:0,packets:1284,bandGHz:2.4,subcarriers:30,noiseDb:5,dspFilter:true,activeTab:'waterfall',layers:{fresnel:true,multipath:true,waves:true,tracker:true},soundEnabled:false,audioCtx:null,lastFallAlertTime:-10,recording:false,recorder:null,chunks:[],txPos:new THREE.Vector3(-3.35,1.08,-.35),rxPos:new THREE.Vector3(3.35,.96,.25),person:{x:-3.2,z:1.15,yaw:Math.PI/2,target:null,visible:true,fallProg:0,vx:0,vz:0},waterfall:[],maxHistory:180,dopplerHistory:new Array(140).fill(0),phaseHistory:new Array(140).fill(0),prevScatterDist:null,smoothAmp:new Array(30).fill(.45),currentAmp:new Array(30).fill(.45),currentPhase:new Array(30).fill(0),csvBuffer:[],lastCsvBucket:-1,metrics:{rssi:-45.8,snr:28.2,doppler:0,variance:.4,respBpm:null},probs:{empty:.01,entering:.94,walking:.02,sitting:.01,standing:.01,falling:0,leaving:.01},ai:{connected:false,busy:false,abortController:null,amplitude:[],phase:[],samplesSinceRequest:0,totalRequests:0,lastRequestAt:0,lastResult:null,recentPredictions:[],stableActivity:null,generation:0,lastProgressBucket:-1,lastUnsupportedMode:null}};
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;$('toastWrap').appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';},2300);setTimeout(()=>el.remove(),2700);}
+function log(msg,warn=false){const item=document.createElement('div');item.className='log-item'+(warn?' warn':'');const safe=document.createElement('span');safe.textContent=msg;const tm=document.createElement('span');tm.className='log-time';tm.textContent=new Date().toTimeString().slice(0,8);item.append(safe,tm);$('logList').prepend(item);while($('logList').children.length>24)$('logList').lastChild.remove();$('logCount').textContent=`${$('logList').children.length} events`;}
+function tone(danger=false){if(!state.soundEnabled)return;try{if(!state.audioCtx)state.audioCtx=new(window.AudioContext||window.webkitAudioContext)();const ac=state.audioCtx;if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=danger?'sawtooth':'sine';o.frequency.setValueAtTime(danger?780:520,ac.currentTime);if(danger)o.frequency.exponentialRampToValueAtTime(410,ac.currentTime+.25);g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.3);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.31);}catch(e){}}
+
+// AI server UI and request helpers. UI updates are throttled so the card stays stable.
+function setAiConnection(connected,message){
+ const text=$('aiConnectionText');
+ if(state.ai.connected===connected && text.textContent===message)return;
+ state.ai.connected=connected;
+ $('aiDot').classList.toggle('red',!connected);
+ $('aiDot').style.background=connected?'var(--green)':'var(--red)';
+ text.textContent=message;
+}
+function setAiMessage(title,detail){
+ const titleEl=$('aiActivity'),detailEl=$('aiDescription');
+ if(titleEl.textContent!==title)titleEl.textContent=title;
+ if(detailEl.textContent!==detail)detailEl.textContent=detail;
+}
+function clearAiPredictionDisplay(title='Waiting for CSI window', detail='A fresh 200-frame CSI window is required for the next prediction.'){
+ $('aiActivity').textContent=title;
+ $('aiActivity').style.color='var(--text)';
+ $('aiConfidenceBar').style.width='0%';
+ $('aiConfidenceBar').classList.remove('danger');
+ $('aiConfidenceText').textContent='Model confidence: --';
+ $('aiProbabilityList').innerHTML='';
+ if(detail)$('aiDescription').textContent=detail;
+}
+function resetAiWindow(reason){
+ // Invalidate and cancel any request made for the previous activity/settings.
+ state.ai.generation++;
+ if(state.ai.abortController){
+   state.ai.abortController.abort();
+   state.ai.abortController=null;
+ }
+ state.ai.busy=false;
+ state.ai.amplitude=[];
+ state.ai.phase=[];
+ state.ai.samplesSinceRequest=0;
+ state.ai.lastProgressBucket=-1;
+ state.ai.lastUnsupportedMode=null;
+ // Never leave a previous class (for example ENTERING) visible for a new mode.
+ state.ai.lastResult=null;
+ state.ai.recentPredictions=[];
+ state.ai.stableActivity=null;
+ clearAiPredictionDisplay('Waiting for CSI window',reason||'Collecting a fresh 200-frame CSI window.');
+}
+async function checkAiServer(showToast=false){
+ try{
+   const response=await fetch(`${AI_API_URL}/health`,{method:'GET',cache:'no-store'});
+   if(!response.ok)throw new Error(`HTTP ${response.status}`);
+   const data=await response.json();
+   if(data.status!=='healthy'||data.model_loaded!==true)throw new Error('Server health response is not ready');
+   setAiConnection(true,'CNN-LSTM server online');
+   if(showToast)toast('CNN-LSTM server is online');
+   return true;
+ }catch(error){
+   setAiConnection(false,'AI server offline');
+   if(showToast)toast('Cannot reach Flask server. Start prediction_server.py first.');
+   return false;
+ }
+}
+function renderAiPrediction(prediction,latencyMs){
+ const probabilities=prediction.probabilities||{};
+ const raw=String(prediction.raw_prediction||prediction.activity||'unknown').toLowerCase();
+ const confidence=Number(prediction.confidence||0);
+ const accepted=MODEL_CLASS_SET.has(raw)&&prediction.activity!=='uncertain'&&confidence>=0.60;
+
+ // One vote per completed 200-frame CSI window. Low-confidence results occupy
+ // a slot but do not vote for a class.
+ state.ai.recentPredictions.push({
+   label:accepted?raw:'uncertain',
+   raw,
+   confidence,
+   probabilities
+ });
+ if(state.ai.recentPredictions.length>3)state.ai.recentPredictions.shift();
+
+ const counts={};
+ MODEL_CLASSES.forEach(name=>counts[name]=0);
+ state.ai.recentPredictions.forEach(item=>{
+   if(MODEL_CLASS_SET.has(item.label))counts[item.label]++;
+ });
+ const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+ const [winner,votes]=ranked[0]||['',0];
+ const hasConsensus=votes>=2;
+
+ // Average probability bars over the recent windows to reduce visual noise.
+ const averaged={};
+ MODEL_CLASSES.forEach(name=>{
+   const values=state.ai.recentPredictions.map(item=>Number(item.probabilities?.[name]||0));
+   averaged[name]=values.length?values.reduce((sum,value)=>sum+value,0)/values.length:0;
+ });
+
+ const titleEl=$('aiActivity');
+ if(hasConsensus){
+   state.ai.stableActivity=winner;
+   titleEl.textContent=winner.replaceAll('_',' ').toUpperCase();
+   titleEl.style.color=ACTIVITY_COLORS[winner]||'var(--text)';
+   const matching=state.ai.recentPredictions.filter(item=>item.label===winner);
+   const consensusConfidence=matching.reduce((sum,item)=>sum+item.confidence,0)/matching.length;
+   $('aiConfidenceBar').style.width=`${clamp(consensusConfidence*100,0,100)}%`;
+   $('aiConfidenceBar').classList.toggle('danger',winner==='falling');
+   $('aiConfidenceText').textContent=`Temporal consensus: ${votes}/3 windows · Mean confidence: ${(consensusConfidence*100).toFixed(2)}% · API: ${latencyMs.toFixed(0)} ms`;
+   $('aiDescription').textContent=`${prediction.status||'CNN-LSTM activity prediction'} Latest raw result: ${raw.toUpperCase()} (${(confidence*100).toFixed(2)}%). Displayed class requires at least 2 of the last 3 windows to agree.`;
+ }else{
+   state.ai.stableActivity=null;
+   titleEl.textContent='ANALYZING ACTIVITY';
+   titleEl.style.color='var(--amber)';
+   $('aiConfidenceBar').style.width=`${clamp(Math.max(...Object.values(averaged))*100,0,100)}%`;
+   $('aiConfidenceBar').classList.remove('danger');
+   $('aiConfidenceText').textContent=`Consensus pending: ${votes}/3 matching windows · Latest raw: ${raw.toUpperCase()} (${(confidence*100).toFixed(2)}%)`;
+   $('aiDescription').textContent=`Recent predictions do not yet agree. Collected ${state.ai.recentPredictions.length}/3 windows; waiting for at least 2 matching predictions. Latest API latency: ${latencyMs.toFixed(0)} ms.`;
+ }
+
+ const ordered=MODEL_CLASSES.map(name=>[name,averaged[name]]).sort((a,b)=>b[1]-a[1]);
+ $('aiProbabilityList').innerHTML=ordered.map(([name,value])=>{
+   const pct=clamp(value*100,0,100);
+   return `<div class="ai-prob"><span class="prob-name">${name}</span><div class="ai-prob-track"><div class="ai-prob-fill" style="width:${pct}%"></div></div><span class="prob-val">${pct.toFixed(1)}%</span></div>`;
+ }).join('');
+
+ // Preserve the latest raw result for the collection/progress UI and debugging.
+ state.ai.lastResult=prediction;
+}
+async function sendAiWindow(){
+ if(state.ai.busy||state.ai.amplitude.length<AI_WINDOW_SIZE)return;
+ if(state.subcarriers!==30){
+   setAiMessage('Select 30 subcarriers',`The trained model expects exactly 30 subcarriers. Current setting: ${state.subcarriers}.`);
+   return;
+ }
+ if(!MODEL_CLASS_SET.has(state.mode)){
+   clearAiPredictionDisplay('Activity not supported by model',`${ACTIVITIES[state.mode].title} is a simulation-only activity. The trained model supports: ${MODEL_CLASSES.join(', ')}.`);
+   return;
+ }
+ const amplitude=state.ai.amplitude.slice(-AI_WINDOW_SIZE);
+ const phase=state.ai.phase.slice(-AI_WINDOW_SIZE);
+ if(amplitude.some(row=>row.length!==30)||phase.some(row=>row.length!==30)){
+   setAiMessage('CSI window shape error','Each CSI frame must contain 30 amplitude and 30 phase values.');
+   return;
+ }
+ const requestGeneration=state.ai.generation;
+ const controller=new AbortController();
+ state.ai.abortController=controller;
+ state.ai.busy=true;
+ const started=performance.now();
+ setAiMessage(`Running CNN-LSTM for ${state.mode.toUpperCase()}…`,'Sending one fresh 200-frame simulated CSI window to the local Flask prediction API.');
+ try{
+   if(!state.ai.connected){
+     const online=await checkAiServer(false);
+     if(!online)throw new Error('Server unavailable. Start python model/prediction_server.py, then click Check server.');
+   }
+   // The selected activity may have changed while the health check was running.
+   if(requestGeneration!==state.ai.generation)return;
+   const response=await fetch(`${AI_API_URL}/predict`,{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({amplitude,phase}),
+     signal:controller.signal
+   });
+   const body=await response.json();
+   if(!response.ok||body.success!==true)throw new Error(body.error||`HTTP ${response.status}`);
+   // Never let a delayed response overwrite the current activity's UI.
+   if(requestGeneration!==state.ai.generation)return;
+   const elapsed=performance.now()-started;
+   renderAiPrediction(body.prediction,elapsed);
+   state.ai.totalRequests++;
+   log(`CNN-LSTM API prediction: ${body.prediction.activity} (${(body.prediction.confidence*100).toFixed(1)}%)`);
+ }catch(error){
+   if(requestGeneration===state.ai.generation&&error.name!=='AbortError'){
+     $('aiDescription').textContent=error.message;
+     if(!state.ai.lastResult)$('aiActivity').textContent='Prediction request failed';
+     log(`AI API error: ${error.message}`,true);
+   }
+ }finally{
+   // An older/aborted request must not reset a newer request's state.
+   if(requestGeneration===state.ai.generation){
+     state.ai.busy=false;
+     state.ai.abortController=null;
+     state.ai.lastRequestAt=performance.now();
+     state.ai.samplesSinceRequest=0;
+     state.ai.lastProgressBucket=-1;
+   }
+ }
+}
+function collectAiSample(){
+ if(state.subcarriers!==30){
+   if(state.ai.lastUnsupportedMode!=='subcarriers'){
+     state.ai.lastUnsupportedMode='subcarriers';
+     setAiMessage('Select 30 subcarriers',`The trained model expects exactly 30 subcarriers. Current setting: ${state.subcarriers}.`);
+   }
+   return;
+ }
+ if(!MODEL_CLASS_SET.has(state.mode)){
+   if(state.ai.lastUnsupportedMode!==state.mode){
+     state.ai.amplitude=[];
+     state.ai.phase=[];
+     state.ai.samplesSinceRequest=0;
+     state.ai.lastProgressBucket=-1;
+     state.ai.lastUnsupportedMode=state.mode;
+     $('aiActivity').textContent='Activity not supported by model';$('aiActivity').style.color='var(--amber)';$('aiConfidenceBar').style.width='0%';$('aiConfidenceText').textContent='Model confidence: --';$('aiProbabilityList').innerHTML='';state.ai.lastResult=null;setAiMessage('Activity not supported by model',`${ACTIVITIES[state.mode].title} is simulation-only. Choose one of the five supported activities for CNN-LSTM inference.`);
+   }
+   return;
+ }
+ state.ai.lastUnsupportedMode=null;
+ state.ai.amplitude.push(state.currentAmp.slice(0,30));
+ state.ai.phase.push(state.currentPhase.slice(0,30));
+ if(state.ai.amplitude.length>AI_WINDOW_SIZE){state.ai.amplitude.shift();state.ai.phase.shift();}
+ if(state.ai.busy)return;
+ state.ai.samplesSinceRequest++;
+ const progressCount=state.ai.lastResult?state.ai.samplesSinceRequest:state.ai.amplitude.length;
+ const progressBucket=Math.floor(progressCount/25);
+ if(progressCount<AI_WINDOW_SIZE&&progressBucket!==state.ai.lastProgressBucket){
+   state.ai.lastProgressBucket=progressBucket;
+   const detail=state.ai.lastResult
+     ? `Collecting next CSI window: ${progressCount}/${AI_WINDOW_SIZE} new frames. Previous prediction remains visible.`
+     : `Collecting simulated CSI for ${state.mode}: ${progressCount}/${AI_WINDOW_SIZE} frames.`;
+   if(state.ai.lastResult)$('aiDescription').textContent=detail;
+   else setAiMessage(`Collecting CSI: ${progressCount}/${AI_WINDOW_SIZE}`,detail);
+ }
+ if(state.ai.amplitude.length===AI_WINDOW_SIZE&&state.ai.samplesSinceRequest>=AI_REQUEST_STEP){
+   state.ai.samplesSinceRequest=0;
+   sendAiWindow();
+ }
+}
+$('aiCheckBtn').addEventListener('click',()=>checkAiServer(true));$('aiClearBtn').addEventListener('click',()=>{resetAiWindow('Prediction display cleared. New inference will appear after collecting another complete CSI window.');$('aiActivity').textContent='Waiting for CSI window';$('aiConfidenceBar').style.width='0%';$('aiConfidenceText').textContent='Model confidence: --';$('aiProbabilityList').innerHTML='';state.ai.lastResult=null;});
+
+// Procedural textures
+function woodTexture(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#604832';g.fillRect(0,0,512,512);for(let i=0;i<8;i++){const y=i*64,shade=(i%3-1)*9;g.fillStyle=`rgb(${96+shade},${69+shade},${48+shade})`;g.fillRect(0,y,512,62);for(let j=0;j<28;j++){g.fillStyle=`rgba(25,15,9,${.04+Math.random()*.08})`;g.fillRect(0,y+Math.random()*61,512,1+Math.random()*2);}g.fillStyle='#302014';g.fillRect(0,y+62,512,2);}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);t.encoding=THREE.sRGBEncoding;return t;}
+function windowTexture(){const c=document.createElement('canvas');c.width=512;c.height=320;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,320);gr.addColorStop(0,'#09182d');gr.addColorStop(.6,'#173b5a');gr.addColorStop(1,'#244b60');g.fillStyle=gr;g.fillRect(0,0,512,320);const mg=g.createRadialGradient(380,75,4,380,75,75);mg.addColorStop(0,'rgba(235,248,255,.9)');mg.addColorStop(.3,'rgba(155,215,255,.3)');mg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=mg;g.fillRect(300,0,160,160);g.fillStyle='#071322';for(let x=0;x<512;x+=28){const h=45+(x*37%95);g.fillRect(x,320-h,24,h);g.fillStyle='rgba(255,214,138,.55)';for(let y=320-h+10;y<305;y+=14)if((x+y)%3!==0)g.fillRect(x+6,y,4,5);g.fillStyle='#071322';}return new THREE.CanvasTexture(c);}
+function rugTexture(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#293b4a';g.fillRect(0,0,512,512);g.strokeStyle='rgba(205,222,238,.13)';g.lineWidth=4;for(let y=16;y<512;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(512,y);g.stroke();}g.strokeStyle='rgba(255,200,130,.18)';g.lineWidth=6;g.strokeRect(24,24,464,464);return new THREE.CanvasTexture(c);}
+function artTexture(){const c=document.createElement('canvas');c.width=384;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,384,256);gr.addColorStop(0,'#132d42');gr.addColorStop(1,'#1e4b5e');g.fillStyle=gr;g.fillRect(0,0,384,256);g.fillStyle='#e0a96d';g.beginPath();g.arc(285,78,36,0,Math.PI*2);g.fill();g.fillStyle='#245e66';g.beginPath();g.moveTo(0,256);g.lineTo(115,118);g.lineTo(225,200);g.lineTo(315,130);g.lineTo(384,210);g.lineTo(384,256);g.closePath();g.fill();g.fillStyle='#153947';g.beginPath();g.moveTo(0,256);g.lineTo(80,178);g.lineTo(190,224);g.lineTo(295,168);g.lineTo(384,256);g.closePath();g.fill();return new THREE.CanvasTexture(c);}
+
+// Renderer / scene
+let renderer;try{renderer=new THREE.WebGLRenderer({canvas:canvas3d,antialias:true,preserveDrawingBuffer:true,alpha:false});}catch(err){$('viewportWrap').innerHTML='<div style="padding:30px;color:#fff">WebGL could not start. Please use an updated Chrome or Edge browser with hardware acceleration enabled.</div>';return;}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x060f1b);scene.fog=new THREE.FogExp2(0x060f1b,.025);
+const camera=new THREE.PerspectiveCamera(43,16/9,.1,80);
+const cam={theta:.48,phi:1.05,radius:12.2,targetTheta:.48,targetPhi:1.05,targetRadius:12.2,look:new THREE.Vector3(0,1,0),targetLook:new THREE.Vector3(0,1,0),follow:false,isDown:false,moved:false,lastX:0,lastY:0};
+const presets={iso:{theta:.48,phi:1.05,radius:12.2,look:[0,1,0]},top:{theta:0,phi:.16,radius:13.2,look:[0,.45,0]},link:{theta:1.5,phi:1.18,radius:10.4,look:[0,1,0]},close:{theta:.2,phi:1.18,radius:5.5,look:[0,1.1,0]}};
+function setCamera(key){const p=presets[key];if(!p)return;cam.targetTheta=p.theta;cam.targetPhi=p.phi;cam.targetRadius=p.radius;cam.targetLook.set(...p.look);cam.follow=key==='close';document.querySelectorAll('[data-cam]').forEach(b=>b.classList.toggle('active',b.dataset.cam===key));}
+function resize(){const r=viewportWrap.getBoundingClientRect(),w=Math.max(300,Math.floor(r.width)),h=Math.max(220,Math.floor(r.height));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}window.addEventListener('resize',resize);resize();
+scene.add(new THREE.HemisphereLight(0x8ec5ff,0x261d17,.78));const keyLight=new THREE.DirectionalLight(0xfff1dc,1.35);keyLight.position.set(3.5,7.2,4.5);keyLight.castShadow=true;keyLight.shadow.mapSize.set(1536,1536);keyLight.shadow.camera.near=1;keyLight.shadow.camera.far=24;keyLight.shadow.camera.left=-7;keyLight.shadow.camera.right=7;keyLight.shadow.camera.top=7;keyLight.shadow.camera.bottom=-7;keyLight.shadow.bias=-.0005;scene.add(keyLight);const windowLight=new THREE.SpotLight(0x6eb8ff,1.0,15,Math.PI/3,.6,1.2);windowLight.position.set(-.6,2.3,-2.6);windowLight.target.position.set(.2,0,1.2);scene.add(windowLight,windowLight.target);const lampLight=new THREE.PointLight(0xffbe73,1.25,7.5,1.6);lampLight.position.set(-2.6,1.85,-1.9);lampLight.castShadow=true;scene.add(lampLight);const alertLight=new THREE.PointLight(0xff2e55,0,10,1.5);alertLight.position.set(0,2.7,.4);scene.add(alertLight);
+
+// Room
+const room=new THREE.Group();scene.add(room);const mat=(color,roughness=.7,metalness=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
+const floor=new THREE.Mesh(new THREE.BoxGeometry(8.2,.16,6.2),new THREE.MeshStandardMaterial({map:woodTexture(),roughness:.5,metalness:.04}));floor.position.set(0,-.08,0);floor.receiveShadow=true;floor.name='walkableFloor';room.add(floor);
+const wallMat=mat(0x26394b,.88),trimMat=mat(0xd9e3ec,.55),darkWood=mat(0x3b2a20,.55),walnut=mat(0x6b4a33,.45),metal=mat(0x242c36,.35,.75);
+const backWall=new THREE.Mesh(new THREE.BoxGeometry(8.2,3.1,.18),wallMat);backWall.position.set(0,1.55,-3.05);backWall.receiveShadow=true;room.add(backWall);const leftWall=new THREE.Mesh(new THREE.BoxGeometry(.18,3.1,6.2),wallMat);leftWall.position.set(-4.05,1.55,0);leftWall.receiveShadow=true;room.add(leftWall);
+const btrim=new THREE.Mesh(new THREE.BoxGeometry(8.1,.14,.04),trimMat);btrim.position.set(0,.07,-2.95);room.add(btrim);const ltrim=new THREE.Mesh(new THREE.BoxGeometry(.04,.14,6.1),trimMat);ltrim.position.set(-3.95,.07,0);room.add(ltrim);
+const winFrame=new THREE.Mesh(new THREE.BoxGeometry(2.7,1.65,.1),metal);winFrame.position.set(-1.1,1.85,-2.94);room.add(winFrame);const win=new THREE.Mesh(new THREE.PlaneGeometry(2.52,1.48),new THREE.MeshBasicMaterial({map:windowTexture()}));win.position.set(-1.1,1.85,-2.885);room.add(win);const mullV=new THREE.Mesh(new THREE.BoxGeometry(.05,1.52,.04),metal);mullV.position.set(-1.1,1.85,-2.88);room.add(mullV);const mullH=new THREE.Mesh(new THREE.BoxGeometry(2.55,.05,.04),metal);mullH.position.set(-1.1,1.85,-2.88);room.add(mullH);
+const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(.12,2.24,1.06),trimMat);doorFrame.position.set(-3.94,1.12,1.25);room.add(doorFrame);const door=new THREE.Mesh(new THREE.BoxGeometry(.08,2.14,.94),walnut);door.position.set(-3.91,1.08,1.25);door.castShadow=true;room.add(door);const knob=new THREE.Mesh(new THREE.SphereGeometry(.045,16,16),mat(0xe6be73,.25,.8));knob.position.set(-3.84,1.02,.92);room.add(knob);
+const rug=new THREE.Mesh(new THREE.BoxGeometry(4.1,.025,2.7),new THREE.MeshStandardMaterial({map:rugTexture(),roughness:.9}));rug.position.set(.15,.012,.55);rug.receiveShadow=true;room.add(rug);
+// Sofa
+const sofa=new THREE.Group();sofa.position.set(-.75,0,-1.78);const fabric=mat(0x365266,.85),pillow1=mat(0xd9965b,.8),pillow2=mat(0x4b878c,.8);function addBox(parent,w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+addBox(sofa,2.48,.26,.92,0,.25,0,fabric);addBox(sofa,2.48,.62,.22,0,.64,-.36,fabric);for(let i=-1;i<=1;i++)addBox(sofa,.76,.16,.72,i*.78,.45,.05,fabric);for(const x of [-1.22,1.22])addBox(sofa,.22,.46,.92,x,.48,0,fabric);for(const x of [-1.15,1.15])for(const z of [-.36,.36]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.03,.022,.14,12),darkWood);leg.position.set(x,.07,z);sofa.add(leg);}const pp1=addBox(sofa,.36,.34,.12,-.92,.68,-.18,pillow1);pp1.rotation.set(-.18,.28,.08);const pp2=addBox(sofa,.36,.34,.12,.92,.68,-.18,pillow2);pp2.rotation.set(-.18,-.25,-.08);room.add(sofa);
+// Floor lamp
+const lamp=new THREE.Group();lamp.position.set(-2.6,0,-2);const lampBase=new THREE.Mesh(new THREE.CylinderGeometry(.2,.22,.04,24),metal);lampBase.position.y=.02;lamp.add(lampBase);const lampPole=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1.75,12),metal);lampPole.position.y=.9;lampPole.castShadow=true;lamp.add(lampPole);const shade=new THREE.Mesh(new THREE.CylinderGeometry(.16,.26,.32,24,1,true),new THREE.MeshStandardMaterial({color:0xffe4bd,emissive:0xffb35c,emissiveIntensity:.65,side:THREE.DoubleSide,roughness:.6}));shade.position.y=1.82;lamp.add(shade);room.add(lamp);
+// Coffee table and books
+const table=new THREE.Group();table.position.set(-.45,0,-.35);addBox(table,1.38,.07,.72,0,.42,0,walnut);for(const x of [-.58,.58])for(const z of [-.28,.28]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.024,.02,.4,12),metal);l.position.set(x,.2,z);table.add(l);}addBox(table,.28,.04,.2,-.28,.475,.05,mat(0xc9935b));addBox(table,.24,.035,.17,-.26,.51,.04,mat(0x3b7b84));room.add(table);
+// Art, TV and console
+addBox(room,1.42,.96,.06,1.2,2.02,-2.93,darkWood);const art=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.84),new THREE.MeshStandardMaterial({map:artTexture(),roughness:.6}));art.position.set(1.2,2.02,-2.895);room.add(art);addBox(room,1.9,.55,.52,2.65,.275,-2.55,darkWood);addBox(room,1.68,.96,.06,2.65,1.48,-2.88,metal);
+const tvCanvas=document.createElement('canvas');tvCanvas.width=512;tvCanvas.height=288;const tvctx=tvCanvas.getContext('2d'),tvTexture=new THREE.CanvasTexture(tvCanvas);tvTexture.encoding=THREE.sRGBEncoding;const tvScreen=new THREE.Mesh(new THREE.PlaneGeometry(1.58,.88),new THREE.MeshBasicMaterial({map:tvTexture}));tvScreen.position.set(2.65,1.48,-2.845);room.add(tvScreen);
+// Plant
+const plant=new THREE.Group();plant.position.set(1.38,0,-2.42);const pot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.16,.38,20),mat(0xa16a4c));pot.position.y=.19;pot.castShadow=true;plant.add(pot);const leafMat=mat(0x2e7d5f,.55,0,{side:THREE.DoubleSide});for(let i=0;i<9;i++){const a=i/9*Math.PI*2,leaf=new THREE.Mesh(new THREE.SphereGeometry(.18,10,8),leafMat);leaf.scale.set(.65,1.55,.18);leaf.position.set(Math.cos(a)*.22,.55+(i%3)*.16,Math.sin(a)*.22);leaf.rotation.set(.45,-a,.25);leaf.castShadow=true;plant.add(leaf);}room.add(plant);
+// Router and ESP receiver
+const txStand=addBox(room,.7,.94,.58,state.txPos.x,.47,state.txPos.z,darkWood),rxStand=addBox(room,.64,.86,.54,state.rxPos.x,.43,state.rxPos.z,darkWood);
+const router=new THREE.Group();router.position.copy(state.txPos);addBox(router,.36,.08,.24,0,0,0,mat(0x162433,.35,.6));for(let i=0;i<4;i++){const a=new THREE.Mesh(new THREE.CylinderGeometry(.008,.011,.28,10),metal);a.position.set(-.13+i*.086,.14,-.09);a.rotation.x=-.16;router.add(a);}const txLed=new THREE.Mesh(new THREE.SphereGeometry(.014,12,12),new THREE.MeshBasicMaterial({color:C.cyan}));txLed.position.set(.08,.02,.125);router.add(txLed);scene.add(router);
+const esp=new THREE.Group();esp.position.copy(state.rxPos);addBox(esp,.26,.03,.18,0,0,0,mat(0x0e4738,.45,.3));addBox(esp,.11,.032,.11,-.02,.028,0,mat(0xb8cad4,.25,.85));const ant=new THREE.Mesh(new THREE.CylinderGeometry(.007,.009,.24,10),metal);ant.position.set(.1,.12,0);esp.add(ant);const rxLed=new THREE.Mesh(new THREE.SphereGeometry(.018,12,12),new THREE.MeshBasicMaterial({color:C.green}));rxLed.position.set(.1,.25,0);esp.add(rxLed);scene.add(esp);
+
+// Human rig
+const humanRoot=new THREE.Group(),humanBody=new THREE.Group();humanRoot.add(humanBody);scene.add(humanRoot);const skin=mat(0xd9a07b,.58),hair=mat(0x1e242b,.72),hoodie=mat(0x2e6485,.78),pants=mat(0x24303e,.82),shoes=mat(0xdde5ed,.45);
+const pelvis=new THREE.Mesh(new THREE.CylinderGeometry(.15,.145,.16,18),pants);pelvis.position.y=.92;pelvis.castShadow=true;humanBody.add(pelvis);const torso=new THREE.Group();torso.position.y=.98;humanBody.add(torso);const torsoMesh=new THREE.Mesh(new THREE.CylinderGeometry(.185,.145,.48,20),hoodie);torsoMesh.position.y=.24;torsoMesh.scale.set(1,1,.72);torsoMesh.castShadow=true;torso.add(torsoMesh);const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.19,18,14),hoodie);shoulder.position.y=.45;shoulder.scale.set(1.15,.45,.72);shoulder.castShadow=true;torso.add(shoulder);const neck=new THREE.Mesh(new THREE.CylinderGeometry(.055,.062,.1,14),skin);neck.position.y=.54;torso.add(neck);const head=new THREE.Group();head.position.y=.67;torso.add(head);const face=new THREE.Mesh(new THREE.SphereGeometry(.115,22,20),skin);face.scale.set(.92,1.08,.96);face.castShadow=true;head.add(face);const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.121,20,16,0,Math.PI*2,0,Math.PI*.58),hair);hairCap.position.set(0,.015,-.01);head.add(hairCap);const nose=new THREE.Mesh(new THREE.SphereGeometry(.018,10,10),skin);nose.position.set(0,-.01,.11);head.add(nose);
+function makeArm(side){const sh=new THREE.Group();sh.position.set(side*.23,.44,0);const joint=new THREE.Mesh(new THREE.SphereGeometry(.055,14,14),hoodie);sh.add(joint);const upper=new THREE.Mesh(new THREE.CylinderGeometry(.048,.042,.28,14),hoodie);upper.position.y=-.14;upper.castShadow=true;sh.add(upper);const elbow=new THREE.Group();elbow.position.y=-.28;sh.add(elbow);const ej=new THREE.Mesh(new THREE.SphereGeometry(.04,12,12),hoodie);elbow.add(ej);const fore=new THREE.Mesh(new THREE.CylinderGeometry(.039,.032,.25,14),skin);fore.position.y=-.125;fore.castShadow=true;elbow.add(fore);const hand=new THREE.Mesh(new THREE.SphereGeometry(.038,12,12),skin);hand.position.y=-.26;elbow.add(hand);torso.add(sh);return{sh,elbow};}
+function makeLeg(side){const hip=new THREE.Group();hip.position.set(side*.095,.88,0);const thigh=new THREE.Mesh(new THREE.CylinderGeometry(.068,.055,.42,16),pants);thigh.position.y=-.21;thigh.castShadow=true;hip.add(thigh);const knee=new THREE.Group();knee.position.y=-.42;hip.add(knee);const joint=new THREE.Mesh(new THREE.SphereGeometry(.052,14,14),pants);knee.add(joint);const shin=new THREE.Mesh(new THREE.CylinderGeometry(.052,.04,.41,16),pants);shin.position.y=-.205;shin.castShadow=true;knee.add(shin);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.09,.065,.21),shoes);shoe.position.set(0,-.43,.045);shoe.castShadow=true;knee.add(shoe);humanBody.add(hip);return{hip,knee};}
+const armL=makeArm(-1),armR=makeArm(1),legL=makeLeg(-1),legR=makeLeg(1);const tracker=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.78,1.82,.65)),new THREE.LineBasicMaterial({color:C.amber,transparent:true,opacity:.78}));tracker.position.y=.92;humanRoot.add(tracker);
+
+// RF visual objects
+const fresnel=new THREE.Group(),mid=new THREE.Vector3().addVectors(state.txPos,state.rxPos).multiplyScalar(.5),linkLen=state.txPos.distanceTo(state.rxPos);fresnel.position.copy(mid);fresnel.lookAt(state.rxPos);const fresnelMeshes=[];for(let n=1;n<=3;n++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,18),new THREE.MeshBasicMaterial({color:C.purple,wireframe:n>1,transparent:true,opacity:n===1?.12:.13,depthWrite:false}));m.userData.zone=n;fresnel.add(m);fresnelMeshes.push(m);}scene.add(fresnel);
+function updateFresnel(){const s=state.bandGHz===5?.72:1;fresnelMeshes.forEach(m=>{const n=m.userData.zone,r=Math.sqrt(n)*.56*s;m.scale.set(r,r,linkLen*.5+n*.08);});}updateFresnel();
+const los=new THREE.Line(new THREE.BufferGeometry().setFromPoints([state.txPos,state.rxPos]),new THREE.LineBasicMaterial({color:C.cyan,transparent:true,opacity:.85}));scene.add(los);const packetGroup=new THREE.Group(),packets=[];for(let i=0;i<8;i++){const o=new THREE.Mesh(new THREE.SphereGeometry(.045,12,12),new THREE.MeshBasicMaterial({color:0x9cfaff}));packetGroup.add(o);packets.push(o);}scene.add(packetGroup);
+const multi=new THREE.Group();const bounce=new THREE.Vector3(0,2.95,-.2);multi.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([state.txPos,bounce,state.rxPos]),new THREE.LineBasicMaterial({color:C.blue,transparent:true,opacity:.42})));const scatterPos=new Float32Array(9),scatterGeo=new THREE.BufferGeometry();scatterGeo.setAttribute('position',new THREE.BufferAttribute(scatterPos,3));const scatterMat=new THREE.LineBasicMaterial({color:C.green,transparent:true,opacity:.9});const scatter=new THREE.Line(scatterGeo,scatterMat);multi.add(scatter);scene.add(multi);
+const waveGroup=new THREE.Group(),rings=[];for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(.45,.014,10,40),new THREE.MeshBasicMaterial({color:C.green,transparent:true,opacity:.55,depthWrite:false}));r.rotation.x=Math.PI/2;waveGroup.add(r);rings.push(r);}scene.add(waveGroup);
+const scatterPulseGroup=new THREE.Group(),scatterPulses=[];for(let i=0;i<6;i++){const pulse=new THREE.Mesh(new THREE.SphereGeometry(.038,14,12),new THREE.MeshBasicMaterial({color:C.green,transparent:true,opacity:.96}));scatterPulseGroup.add(pulse);scatterPulses.push(pulse);}scene.add(scatterPulseGroup);
+
+function updateTV(){const fall=state.mode==='falling';tvctx.fillStyle=fall?'#2b0912':'#091b2c';tvctx.fillRect(0,0,512,288);tvctx.strokeStyle=fall?'#ff5c77':'#43e3ed';tvctx.lineWidth=4;tvctx.strokeRect(12,12,488,264);tvctx.fillStyle=fall?'#ff7c92':'#6be9f2';tvctx.font='700 22px Arial';tvctx.fillText('SMART HOME · CSI HUB',32,54);tvctx.fillStyle='#fff';tvctx.font='700 42px Arial';tvctx.fillText(ACTIVITIES[state.mode].title.toUpperCase(),32,138);tvctx.fillStyle='#9cc0dc';tvctx.font='600 20px Arial';tvctx.fillText(`BAND ${state.bandGHz} GHz  |  SNR ${state.metrics.snr.toFixed(1)} dB`,32,194);tvctx.fillText(`DOPPLER ${state.metrics.doppler>=0?'+':''}${state.metrics.doppler.toFixed(1)} Hz`,32,230);tvTexture.needsUpdate=true;}
+function setMode(mode,manual=true){if(!ACTIVITIES[mode])return;const old=state.mode;state.mode=mode;state.elapsed=0;state.person.target=null;if(mode!=='falling')state.person.fallProg=0;if(manual){state.auto=false;$('autoBtn').classList.remove('active');}resetAiWindow(`Activity changed to ${ACTIVITIES[mode].title}. Collecting a fresh 200-frame window.`);document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));const name=$('activityName');name.textContent=ACTIVITIES[mode].title;name.classList.toggle('danger',mode==='falling');name.style.color=ACTIVITY_COLORS[mode];$('activityDesc').textContent=ACTIVITIES[mode].desc;state.probs={...DEMO_PROBS[mode]};if(old!==mode){name.classList.remove('activity-change');void name.offsetWidth;name.classList.add('activity-change');log(`Activity → ${ACTIVITIES[mode].title}`,mode==='falling');}const danger=mode==='falling';$('statusPill').classList.toggle('alert',danger);$('statusDot').classList.toggle('red',danger);$('statusText').textContent=danger?'DEMO FALL ALERT':`Simulation Online · ${state.bandGHz} GHz`;updateReadouts(state.txPos.distanceTo(state.rxPos),state.metrics.rssi,state.metrics.snr,state.metrics.doppler,state.metrics.variance);updateTV();if(!MODEL_CLASS_SET.has(mode)){ $('aiActivity').textContent='Activity not supported by model'; $('aiActivity').style.color='var(--amber)'; $('aiConfidenceBar').style.width='0%'; $('aiConfidenceText').textContent='Model confidence: --'; $('aiProbabilityList').innerHTML=''; state.ai.lastResult=null; setAiMessage('Activity not supported by model',`${ACTIVITIES[mode].title} is simulation-only. Choose Empty, Entering, Walking, Standing or Leaving for CNN-LSTM inference.`); }else{ $('aiActivity').style.color='var(--text)'; setAiMessage(`Collecting ${mode.toUpperCase()} CSI…`,`Collecting 200 fresh frames for ${ACTIVITIES[mode].title}.`); }}
+
+function updateSimulation(dt){const p=state.person,px=p.x,pz=p.z;const isAuto=state.auto;
+ if(p.target&&!isAuto){const dx=p.target.x-p.x,dz=p.target.z-p.z,d=Math.hypot(dx,dz);if(d>.07){const step=Math.min(d,1.65*dt*state.speed);p.x+=dx/d*step;p.z+=dz/d*step;p.yaw=Math.atan2(dx,dz);p.visible=true;}else p.target=null;}
+ else if(state.mode==='empty'){p.visible=false;p.fallProg=0;}
+ else if(state.mode==='entering'){p.visible=true;p.fallProg=0;const f=isAuto?clamp(state.elapsed/4.2,0,1):((state.time*.30)%1);p.x=-3.45+f*2.85;p.z=1.25-f*.55;p.yaw=Math.atan2(2.85,-.55);}
+ else if(state.mode==='walking'){p.visible=true;p.fallProg=0;const f=isAuto?clamp(state.elapsed/4.6,0,1):(.5-.5*Math.cos(state.time*1.0));const nx=-1.45+f*3.05,nz=.65+Math.sin(f*Math.PI*2)*.42,dx=nx-p.x,dz=nz-p.z;if(Math.hypot(dx,dz)>.002)p.yaw=Math.atan2(dx,dz);p.x=nx;p.z=nz;}
+ else if(state.mode==='sitting'){p.visible=true;p.fallProg=0;p.x+=(-.75-p.x)*Math.min(1,dt*4.5);p.z+=(-1.08-p.z)*Math.min(1,dt*4.5);p.yaw+=(0-p.yaw)*Math.min(1,dt*5);}
+ else if(state.mode==='standing'){p.visible=true;p.fallProg=0;p.x+=(.55-p.x)*Math.min(1,dt*3.5);p.z+=(.55-p.z)*Math.min(1,dt*3.5);p.yaw+=(.15-p.yaw)*Math.min(1,dt*4);}
+ else if(state.mode==='falling'){p.visible=true;p.x+=(.55-p.x)*Math.min(1,dt*3.5);p.z+=(.65-p.z)*Math.min(1,dt*3.5);p.fallProg=clamp(p.fallProg+dt*2.2*state.speed,0,1);if(p.fallProg>.7&&state.time-state.lastFallAlertTime>4.5){state.lastFallAlertTime=state.time;tone(true);}}
+ else if(state.mode==='leaving'){p.visible=true;p.fallProg=0;const f=isAuto?clamp(state.elapsed/4.2,0,1):((state.time*.30)%1);p.x=.55-f*3.95;p.z=.65+f*.6;p.yaw=Math.atan2(-3.95,.6);}
+ p.vx=dt>0?(p.x-px)/dt:0;p.vz=dt>0?(p.z-pz)/dt:0;const v=Math.hypot(p.vx,p.vz);humanRoot.visible=p.visible;humanRoot.position.set(p.x,0,p.z);humanRoot.rotation.y=p.yaw;
+ const isWalk=p.visible&&(v>.08||['walking','entering','leaving'].includes(state.mode)),isSit=state.mode==='sitting'&&!p.target,isFall=state.mode==='falling'&&!p.target,breath=Math.sin(state.time*1.65)*.012;
+ if(isFall){const e=1-Math.pow(1-p.fallProg,3);humanBody.rotation.x=e*(Math.PI/2-.05);humanBody.position.y=e*.14;legL.hip.rotation.x=-.15*e;legR.hip.rotation.x=.12*e;legL.knee.rotation.x=.25*e;legR.knee.rotation.x=.15*e;armL.sh.rotation.x=-1.2*e;armR.sh.rotation.x=-.9*e;armL.elbow.rotation.x=-.4;armR.elbow.rotation.x=-.3;tracker.scale.set(1.2,.35,2.2);tracker.position.set(0,.28,.65*e);tracker.material.color.setHex(C.red);}
+ else if(isSit){humanBody.rotation.x=0;humanBody.position.y=-.34;legL.hip.rotation.x=-1.48;legR.hip.rotation.x=-1.48;legL.knee.rotation.x=1.48;legR.knee.rotation.x=1.48;armL.sh.rotation.x=-.55;armR.sh.rotation.x=-.55;armL.elbow.rotation.x=-.45;armR.elbow.rotation.x=-.45;torso.position.y=.98+breath;tracker.scale.set(1.05,.78,1.25);tracker.position.set(0,.74,.12);tracker.material.color.setHex(C.amber);}
+ else if(isWalk){const gait=Math.sin(state.time*8.6);humanBody.rotation.x=.05;humanBody.position.y=Math.abs(gait)*.035;legL.hip.rotation.x=gait*.58;legR.hip.rotation.x=-gait*.58;legL.knee.rotation.x=Math.max(0,-gait)*.65;legR.knee.rotation.x=Math.max(0,gait)*.65;armL.sh.rotation.x=-gait*.45;armR.sh.rotation.x=gait*.45;armL.elbow.rotation.x=-.35;armR.elbow.rotation.x=-.35;torso.position.y=.98+breath;tracker.scale.set(1,1,1);tracker.position.set(0,.92,0);tracker.material.color.setHex(C.amber);}
+ else{humanBody.rotation.x=0;humanBody.position.y=0;legL.hip.rotation.x=0;legR.hip.rotation.x=0;legL.knee.rotation.x=0;legR.knee.rotation.x=0;armL.sh.rotation.x=.06;armR.sh.rotation.x=-.06;armL.elbow.rotation.x=-.18;armR.elbow.rotation.x=-.18;torso.position.y=.98+breath*1.4;tracker.scale.set(1,1,1);tracker.position.set(0,.92,0);tracker.material.color.setHex(C.green);}
+ fresnel.visible=state.layers.fresnel;multi.visible=state.layers.multipath;packetGroup.visible=state.layers.waves;waveGroup.visible=state.layers.waves&&p.visible;tracker.visible=state.layers.tracker;alertLight.intensity=isFall?1.2+Math.sin(state.time*8)*.7:0;
+ packets.forEach((o,i)=>{const f=(state.time*.36+i/packets.length)%1;o.position.lerpVectors(state.txPos,state.rxPos,f);});
+ const chestY=isFall?.32:(isSit?.95:1.28),chest=new THREE.Vector3(p.x,chestY,p.z);scatter.visible=p.visible;if(p.visible){const a=scatterGeo.attributes.position;a.setXYZ(0,state.txPos.x,state.txPos.y,state.txPos.z);a.setXYZ(1,chest.x,chest.y,chest.z);a.setXYZ(2,state.rxPos.x,state.rxPos.y,state.rxPos.z);a.needsUpdate=true;scatterMat.color.setHex(isFall?C.red:C.green);rings.forEach((ring,i)=>{const phase=(state.time*.85+i/3)%1,sc=.55+phase*2.1;ring.position.set(p.x,chestY-.1,p.z);ring.scale.set(sc,sc,1);ring.material.opacity=(1-phase)*.52;ring.material.color.setHex(isFall?C.red:C.green);});}scatterPulseGroup.visible=p.visible&&state.layers.multipath;scatterPulses.forEach((pulse,i)=>{const f=(state.time*.42+i/scatterPulses.length)%1;if(f<.5)pulse.position.lerpVectors(state.txPos,chest,f*2);else pulse.position.lerpVectors(chest,state.rxPos,(f-.5)*2);pulse.material.color.setHex(isFall?C.red:C.green);const glow=.88+.22*Math.sin(state.time*7+i);pulse.scale.setScalar(glow);});
+ // Illustrative multipath channel calculation
+ const dLos=state.txPos.distanceTo(state.rxPos),dTx=state.txPos.distanceTo(chest),dRx=chest.distanceTo(state.rxPos),scatterDist=dTx+dRx,excess=Math.max(0,scatterDist-dLos),c=3e8,f0=state.bandGHz*1e9,lambda=c/f0;const seg=new THREE.Vector3().subVectors(state.rxPos,state.txPos),toH=new THREE.Vector3().subVectors(chest,state.txPos),proj=clamp(toH.dot(seg)/Math.max(.01,seg.lengthSq()),0,1),closest=new THREE.Vector3().copy(state.txPos).addScaledVector(seg,proj),perp=chest.distanceTo(closest),r1=Math.sqrt(lambda*dLos*proj*(1-proj)+.01),coupling=p.visible?Math.exp(-Math.pow(perp/(r1*2.3+.4),2)):0;
+ los.material.opacity=clamp(.9-coupling*.56,.28,.9);los.material.color.setHex(p.visible&&coupling>.48?C.amber:C.cyan);scatterMat.opacity=p.visible?clamp(.18+coupling*.72,.18,.9):0;scatterPulses.forEach(pulse=>{pulse.material.opacity=p.visible?clamp(.18+coupling*.82,.18,1):0;});packets.forEach(o=>{o.material.transparent=true;o.material.opacity=clamp(.98-coupling*.58,.3,.98);o.scale.setScalar(1-coupling*.18);});
+ let pathRate=0;if(p.visible&&state.prevScatterDist!==null&&dt>0)pathRate=(scatterDist-state.prevScatterDist)/dt;state.prevScatterDist=p.visible?scatterDist:null;const fallVel=isFall&&p.fallProg<.95?-2.7*Math.sin(p.fallProg*Math.PI):0,gaitMicro=isWalk?Math.sin(state.time*8.2)*.45:0,breathDisp=(state.mode==='standing'||isSit)?Math.sin(state.time*1.65)*.008:0,doppler=p.visible?clamp((-(pathRate+gaitMicro+fallVel)/lambda)*(.4+.6*coupling)+breathDisp*20,-32,32):0;
+ const fspl=20*Math.log10(dLos)+20*Math.log10(f0)-147.55,humanLoss=p.visible?coupling*(isFall?6.5:4.1):0,rssi=16-fspl-humanLoss+(Math.random()-.5)*(state.noiseDb*.14),snr=clamp(34-state.noiseDb*.95-(dLos-4)*1.05,4,38),noise=Math.pow(10,(state.noiseDb-20)/20),K=state.subcarriers,bw=20e6;
+ if(state.currentAmp.length!==K){state.currentAmp=new Array(K).fill(.45);state.smoothAmp=new Array(K).fill(.45);state.currentPhase=new Array(K).fill(0);}
+ let sum=0,sum2=0;for(let k=0;k<K;k++){const fk=f0+((k-K/2)/K)*bw,pl=-2*Math.PI*fk*dLos/c,pc=-2*Math.PI*fk*(dLos+2.1)/c;let re=Math.cos(pl)+.30*Math.cos(pc),im=Math.sin(pl)+.30*Math.sin(pc);if(p.visible){const gain=(.3+.52*coupling)*(isFall?1.25:1),mp=excess+breathDisp+(isWalk?.04*Math.sin(state.time*7+k*.12):0),ph=-2*Math.PI*fk*(dLos+mp)/c+state.time*doppler*.14;re+=gain*Math.cos(ph);im+=gain*Math.sin(ph);}re+=(Math.random()-.5)*noise*.9;im+=(Math.random()-.5)*noise*.9;const raw=clamp(Math.hypot(re,im)/2.32,.04,1),alpha=state.dspFilter?.24:.88;state.smoothAmp[k]=state.smoothAmp[k]*(1-alpha)+raw*alpha;state.currentAmp[k]=state.smoothAmp[k];state.currentPhase[k]=Math.atan2(im,re);sum+=state.currentAmp[k];sum2+=state.currentAmp[k]**2;}
+ const mean=sum/K,variance=Math.max(0,sum2/K-mean*mean)*65+Math.abs(doppler)*.09;state.waterfall.push(state.currentAmp.slice());if(state.waterfall.length>state.maxHistory)state.waterfall.shift();state.dopplerHistory.push(doppler);if(state.dopplerHistory.length>140)state.dopplerHistory.shift();state.phaseHistory.push(state.currentPhase[Math.floor(K/2)]||0);if(state.phaseHistory.length>140)state.phaseHistory.shift();
+ const csvBucket=Math.floor(state.packets/4);if(csvBucket!==state.lastCsvBucket&&state.csvBuffer.length<1200){state.lastCsvBucket=csvBucket;state.csvBuffer.push({t:state.time.toFixed(2),mode:state.mode,band:state.bandGHz,rssi:rssi.toFixed(2),snr:snr.toFixed(2),doppler:doppler.toFixed(2),variance:variance.toFixed(3),amp0:state.currentAmp[0].toFixed(3),ampMid:state.currentAmp[Math.floor(K/2)].toFixed(3),ampLast:state.currentAmp[K-1].toFixed(3)});}
+ state.metrics={rssi,snr,doppler,variance,respBpm:(p.visible&&(state.mode==='standing'||isSit))?15.8+Math.sin(state.time*.4)*.9:null};
+ // These UI scores are demo-only and are deliberately separate from model inference.
+ state.probs={...DEMO_PROBS[state.mode]};
+ updateReadouts(dLos,rssi,snr,doppler,variance);updateTV();
+ collectAiSample();
+}
+function updateReadouts(d,rssi,snr,dop,variance){$('hudBand').textContent=`${state.bandGHz} GHz · ${state.subcarriers} Subcarriers`;$('hudDoppler').textContent=`${dop>=0?'+':''}${dop.toFixed(1)} Hz · σ²=${variance.toFixed(2)}`;$('linkDist').textContent=`${d.toFixed(1)} m`;$('rssiVal').innerHTML=`${rssi.toFixed(1)}<span class="u">dBm</span>`;$('snrVal').innerHTML=`${snr.toFixed(1)}<span class="u">dB</span>`;$('dopplerVal').innerHTML=`${dop>=0?'+':''}${dop.toFixed(1)}<span class="u">Hz</span>`;$('varVal').innerHTML=`${variance.toFixed(2)}<span class="u">σ²</span>`;$('respVal').innerHTML=state.metrics.respBpm!==null?`${state.metrics.respBpm.toFixed(1)}<span class="u">BPM</span>`:`--<span class="u">BPM</span>`;$('packetsVal').textContent=Math.floor(state.packets).toLocaleString();const conf=clamp(state.probs[state.mode]*100,10,99.6);$('confidence').textContent=`${conf.toFixed(1)}%`;$('confidenceBar').style.width=`${conf}%`;$('confidenceBar').classList.toggle('danger',state.mode==='falling');const sorted=Object.keys(ACTIVITIES).sort((a,b)=>state.probs[b]-state.probs[a]).slice(0,4);$('probList').innerHTML=sorted.map(k=>{const pct=(state.probs[k]*100).toFixed(1),col=k==='falling'?'#ff5c77':k===state.mode?'#54e6a5':'#43e3ed';return `<div class="prob-row"><span class="prob-name">${ACTIVITIES[k].title}</span><div class="prob-track"><div class="prob-fill" style="width:${pct}%;background:${col}"></div></div><span class="prob-val">${pct}%</span></div>`;}).join('');}
+
+// Analyzer rendering
+function heatColor(v){const x=clamp(v,0,1),r=Math.round(clamp(255*(Math.sin((x-.35)*Math.PI)*.9+(x>.7?(x-.7)*2.5:0)),12,255)),g=Math.round(clamp(255*Math.sin(x*Math.PI*.95),20,245)),b=Math.round(clamp(255*(1-x*.85)*(x<.65?1:.35),24,245));return `rgb(${r},${g},${b})`;}
+function drawAnalyzer(){const w=analyzer.width,h=analyzer.height;ax.clearRect(0,0,w,h);ax.fillStyle='#05111d';ax.fillRect(0,0,w,h);if(state.activeTab==='waterfall'){const hist=state.waterfall,colW=w/state.maxHistory;for(let i=0;i<hist.length;i++){const row=hist[i],rowH=h/row.length,x=(state.maxHistory-hist.length+i)*colW;for(let k=0;k<row.length;k++){ax.fillStyle=heatColor(row[k]);ax.fillRect(x,h-(k+1)*rowH,Math.ceil(colW)+.5,Math.ceil(rowH)+.5);}}ax.fillStyle='rgba(5,17,29,.76)';ax.fillRect(8,8,245,22);ax.fillStyle='#d8eefc';ax.font='600 11px Arial';ax.fillText(`Subcarriers 1–${state.subcarriers} (vertical) · Time (horizontal)`,14,23);}else if(state.activeTab==='amplitude'){ax.strokeStyle='rgba(120,165,200,.12)';for(let y=30;y<h;y+=45){ax.beginPath();ax.moveTo(0,y);ax.lineTo(w,y);ax.stroke();}const K=state.subcarriers,bw=(w-40)/K;for(let k=0;k<K;k++){const bh=(state.currentAmp[k]||0)*(h-46),x=20+k*bw,gr=ax.createLinearGradient(0,h-bh,0,h);gr.addColorStop(0,'#43e3ed');gr.addColorStop(1,'rgba(67,227,237,.12)');ax.fillStyle=gr;ax.fillRect(x+1,h-18-bh,Math.max(2,bw-3),bh);}ax.beginPath();for(let k=0;k<K;k++){const x=20+k*bw+bw/2,y=h-18-(state.currentAmp[k]||0)*(h-46);if(k===0)ax.moveTo(x,y);else ax.lineTo(x,y);}ax.strokeStyle='#9cf8ff';ax.lineWidth=2.2;ax.stroke();ax.fillStyle='#cde6f7';ax.font='600 11px Arial';ax.fillText(`Subcarrier amplitude spectrum · ${K} tones`,16,22);}else{ax.strokeStyle='rgba(120,165,200,.14)';ax.beginPath();ax.moveTo(0,h/2);ax.lineTo(w,h/2);ax.stroke();const d=state.dopplerHistory;ax.beginPath();d.forEach((v,i)=>{const x=i/(d.length-1)*w,y=h/2-v/32*(h*.42);if(i===0)ax.moveTo(x,y);else ax.lineTo(x,y);});ax.strokeStyle='#ffbf69';ax.lineWidth=2.5;ax.stroke();const ph=state.phaseHistory;ax.beginPath();ph.forEach((v,i)=>{const x=i/(ph.length-1)*w,y=h/2-v/Math.PI*(h*.36);if(i===0)ax.moveTo(x,y);else ax.lineTo(x,y);});ax.strokeStyle='#54e6a5';ax.lineWidth=2;ax.stroke();ax.fillStyle='#cde6f7';ax.font='600 11px Arial';ax.fillText('Doppler Shift (amber, ±32 Hz) · Mid-tone phase (green, ±π rad)',16,22);}}
+
+// Input controls: orbit, zoom, floor click-to-walk
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();canvas3d.addEventListener('pointerdown',e=>{cam.isDown=true;cam.moved=false;cam.lastX=e.clientX;cam.lastY=e.clientY;canvas3d.classList.add('orbiting');});window.addEventListener('pointermove',e=>{if(!cam.isDown)return;const dx=e.clientX-cam.lastX,dy=e.clientY-cam.lastY;if(Math.hypot(dx,dy)>3)cam.moved=true;cam.lastX=e.clientX;cam.lastY=e.clientY;cam.targetTheta-=dx*.007;cam.targetPhi=clamp(cam.targetPhi-dy*.006,.12,1.48);});window.addEventListener('pointerup',e=>{if(!cam.isDown)return;cam.isDown=false;canvas3d.classList.remove('orbiting');if(!cam.moved){const r=canvas3d.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObject(floor);if(hit.length){const pt=hit[0].point;state.auto=false;$('autoBtn').classList.remove('active');if(['empty','falling','sitting'].includes(state.mode))setMode('walking',true);state.person.visible=true;state.person.target={x:clamp(pt.x,-3.25,3.25),z:clamp(pt.z,-.55,2.45)};log('Human walking to marked floor position');}}});canvas3d.addEventListener('wheel',e=>{e.preventDefault();cam.targetRadius=clamp(cam.targetRadius+e.deltaY*.006,4.5,19);},{passive:false});
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode,true)));document.querySelectorAll('[data-cam]').forEach(b=>b.addEventListener('click',()=>setCamera(b.dataset.cam)));document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.layer;state.layers[k]=!state.layers[k];b.classList.toggle('active',state.layers[k]);}));
+const captions={waterfall:'Time × subcarrier amplitude heatmap (simulated)',amplitude:'Simulated OFDM subcarrier amplitude spectrum',doppler:'Illustrative Doppler shift and mid-subcarrier phase'};document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.activeTab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));$('analyzerCaption').textContent=captions[state.activeTab];}));
+$('autoBtn').addEventListener('click',()=>{state.auto=true;state.paused=false;state.person.target=null;$('pauseBtn').textContent='Ⅱ Pause';$('autoBtn').classList.add('active');toast('Auto demo resumed');});$('pauseBtn').addEventListener('click',e=>{state.paused=!state.paused;e.currentTarget.textContent=state.paused?'▶ Resume':'Ⅱ Pause';});$('speedSelect').addEventListener('change',e=>{state.speed=Number(e.target.value);});$('bandSelect').addEventListener('change',e=>{state.bandGHz=Number(e.target.value);updateFresnel();if(state.mode!=='falling')$('statusText').textContent=`Simulation Online · ${state.bandGHz} GHz`;log(`Changed carrier setting to ${state.bandGHz} GHz`);resetAiWindow('Carrier setting changed; collecting a fresh CSI window.');});$('subcarrierSelect').addEventListener('change',e=>{state.subcarriers=Number(e.target.value);state.currentAmp=new Array(state.subcarriers).fill(.45);state.smoothAmp=new Array(state.subcarriers).fill(.45);state.currentPhase=new Array(state.subcarriers).fill(0);state.waterfall=Array.from({length:state.maxHistory},(_,i)=>Array.from({length:state.subcarriers},(_,k)=>.4+.14*Math.sin(k*.26+i*.05)));resetAiWindow(`Subcarrier count changed to ${state.subcarriers}. AI inference requires 30.`);log(`Configured ${state.subcarriers} simulated subcarriers`);});$('noiseSlider').addEventListener('input',e=>{state.noiseDb=Number(e.target.value);$('noiseVal').textContent=`${state.noiseDb} dB`;});$('dspToggle').addEventListener('click',e=>{state.dspFilter=!state.dspFilter;e.currentTarget.classList.toggle('active',state.dspFilter);e.currentTarget.textContent=state.dspFilter?'Smoothing ON':'Smoothing OFF';$('dspBadge').textContent=state.dspFilter?'Signal smoothing: ON':'Signal smoothing: OFF';resetAiWindow('Signal smoothing setting changed; collecting a fresh CSI window.');});$('soundBtn').addEventListener('click',e=>{state.soundEnabled=!state.soundEnabled;e.currentTarget.textContent=state.soundEnabled?'🔊 Audio On':'🔇 Audio Off';e.currentTarget.classList.toggle('active',state.soundEnabled);if(state.soundEnabled)tone(false);});$('resetCamBtn').addEventListener('click',()=>{setCamera('iso');toast('Camera reset to wide perspective');});
+$('csvBtn').addEventListener('click',()=>{if(!state.csvBuffer.length){toast('No simulated samples collected yet');return;}const head='time_s,activity,band_ghz,rssi_dbm,snr_db,doppler_hz,variance,amp_sc0,amp_sc_mid,amp_sc_last\n',rows=state.csvBuffer.map(r=>`${r.t},${r.mode},${r.band},${r.rssi},${r.snr},${r.doppler},${r.variance},${r.amp0},${r.ampMid},${r.ampLast}`).join('\n'),blob=new Blob([head+rows],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='wifi-csi-simulation-data.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast(`Exported ${state.csvBuffer.length} simulated rows`);});$('snapshotBtn').addEventListener('click',()=>{try{const a=document.createElement('a');a.download='wifi-csi-smart-home-snapshot.png';a.href=canvas3d.toDataURL('image/png');a.click();toast('Saved 3D room snapshot');}catch(e){toast('Snapshot could not be saved');}});
+const recordBtn=$('recordBtn');recordBtn.addEventListener('click',()=>{if(!state.recording){if(!canvas3d.captureStream||!window.MediaRecorder){toast('Video recording is not supported in this browser');return;}try{const stream=canvas3d.captureStream(30),opts=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?{mimeType:'video/webm;codecs=vp9'}:MediaRecorder.isTypeSupported('video/webm;codecs=vp8')?{mimeType:'video/webm;codecs=vp8'}:{};state.chunks=[];state.recorder=new MediaRecorder(stream,opts);state.recorder.ondataavailable=e=>{if(e.data&&e.data.size)state.chunks.push(e.data);};state.recorder.onstop=()=>{const blob=new Blob(state.chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='wifi-csi-smart-home-demo.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Saved WebM video of the 3D scene');};state.recorder.start(250);state.recording=true;recordBtn.textContent='■ Stop';recordBtn.classList.add('recording');toast('Recording 3D viewport');}catch(err){toast('Recording failed: '+err.message);}}else{state.recorder.stop();state.recording=false;recordBtn.textContent='● Record';recordBtn.classList.remove('recording');}});
+
+// Seed a full waterfall heatmap on launch
+state.waterfall=Array.from({length:state.maxHistory},(_,i)=>Array.from({length:state.subcarriers},(_,k)=>.40+.14*Math.sin(k*.26+i*.05)+(Math.random()-.5)*.04));
+function animate(ts){if(!state.lastTs)state.lastTs=ts;const dt=Math.min((ts-state.lastTs)/1000,.05);state.lastTs=ts;if(!state.paused){const scaled=dt*state.speed;state.time+=scaled;state.elapsed+=scaled;state.packets+=dt*42*state.speed;if(state.auto){const total=AUTO_SEQ.reduce((s,x)=>s+x[1],0);let cur=state.time%total,idx=0;while(idx<AUTO_SEQ.length-1&&cur>=AUTO_SEQ[idx][1]){cur-=AUTO_SEQ[idx][1];idx++;}const next=AUTO_SEQ[idx][0];if(next!==state.mode)setMode(next,false);state.elapsed=cur;}updateSimulation(dt);}
+ if(cam.follow){const p=state.person;cam.targetLook.set(p.x,1.05+Math.max(0,p.fallProg)*-.15,p.z);}cam.theta+=(cam.targetTheta-cam.theta)*.09;cam.phi+=(cam.targetPhi-cam.phi)*.09;cam.radius+=(cam.targetRadius-cam.radius)*.09;cam.look.lerp(cam.targetLook,.09);camera.position.set(cam.look.x+cam.radius*Math.sin(cam.phi)*Math.sin(cam.theta),cam.look.y+cam.radius*Math.cos(cam.phi),cam.look.z+cam.radius*Math.sin(cam.phi)*Math.cos(cam.theta));camera.lookAt(cam.look);renderer.render(scene,camera);drawAnalyzer();requestAnimationFrame(animate);}
+log('3D Smart Home CSI visual simulation initialized');setMode('entering',false);state.auto=true;updateTV();checkAiServer(false);setInterval(()=>checkAiServer(false),30000);requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
