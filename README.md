@@ -1,77 +1,149 @@
 
-# PRIVACY-PRESERVING WI-FI SENSING FOR SMART HOME MONITORING AND SURVEILLANCE
+# Privacy-Preserving Wi-Fi Sensing for Smart Home Monitoring and Surveillance
 
-## Problem Statement
-
-Traditional camera-based monitoring systems continuously record images and videos, creating privacy concerns inside homes. Wearable sensors also require users to carry additional devices. Therefore, there is a need for a contactless and privacy-preserving monitoring system that can recognize human activities without cameras or wearable devices.
-
-## Description
-
-Our project proposes a privacy-preserving smart-home monitoring system using Wi-Fi Channel State Information (CSI) and a hybrid CNN + LSTM deep learning model.
-
-When a person moves inside a room, the Wi-Fi signal changes. These signal changes are collected as CSI data and processed using a deep learning model.
-
-CNN (Convolutional Neural Network) extracts important features and patterns from CSI signals, while LSTM (Long Short-Term Memory) learns how these features change over time.
-
-The combined CNN + LSTM model aims to recognize human activities such as presence, standing, sitting, walking, lying and falling.
-
-The system provides camera-free and contactless monitoring, making it useful for elderly people, people living alone and smart-home users.
-
-**System Workflow:**
-
-Wi-Fi Router → CSI Collection → Preprocessing → CNN Feature Extraction → LSTM Temporal Learning → Activity Classification → Alert / Dashboard.
-
-## Key Features
-
-- Camera-free human activity recognition.
-- Wi-Fi CSI-based sensing.
-- Contactless monitoring without wearable devices.
-- CNN-based feature extraction.
-- LSTM-based temporal learning.
-- Human activity classification.
-- Abnormal activity and fall detection.
-- Alert generation for abnormal activities.
-
-## Technologies Used
-
-**Hardware:**
-- Wi-Fi Router
-- ESP32 / CSI-capable device
-- Computer / Edge device
-
-**Software and AI:**
-- Python
-- NumPy
-- Pandas
-- Convolutional Neural Network (CNN)
-- Long Short-Term Memory (LSTM)
-- Deep Learning
-- Wi-Fi Channel State Information (CSI)
-
-## Tools Used
-
-- Git and GitHub for version control and project management.
-- Python development environment for programming.
-- CSI-capable Wi-Fi hardware for signal collection.
-- Data processing and deep learning tools for model development and testing.
-
-## Team Members
+## HACKSPRINT 2026 – Phase 2
 
 **Team Number:** 9  
 **Team ID:** SL_IOT_MP_01  
 **Team Leader:** Ragul S
 
-| S.No. | Name | Roll Number | Role |
-|---|---|---|---|
-| 1 | Ragul S | 7376251MZ140 | Team Coordination & System Integration |
-| 2 | Sudiksha M | 7376251MZ154 | Research & CSI Data Collection |
-| 3 | Gowtham M | 7376251MZ118 | Wi-Fi Hardware & IoT |
-| 4 | Gowtham L | 7376251MZ117 | CSI Signal Processing & Preprocessing |
-| 5 | Gowtham S | 7376251MZ119 | CNN + LSTM Model Development |
-| 6 | Sanjay Kanna M | 7376251MZ147 | Software, Testing & Dashboard |
+## Problem Statement
+Camera-based home monitoring creates privacy concerns. This project explores contactless human activity recognition using Wi-Fi Channel State Information (CSI), without requiring cameras or wearable devices.
+
+## Proposed Solution
+The system processes Wi-Fi CSI amplitude and phase information using a hybrid CNN-LSTM deep learning model to classify human activities.
+
+## Supported Activities
+- Empty
+- Entering
+- Walking
+- Standing
+- Leaving
+
+## Technology Stack
+- Python
+- TensorFlow / Keras
+- NumPy and Pandas
+- Scikit-learn
+- Flask
+- Streamlit
+- HTML, CSS and JavaScript
+- Three.js
+- KiCad
+
+## System Architecture
+Wi-Fi signal → CSI data → Signal preprocessing → CNN feature extraction → LSTM temporal learning → Activity classification → Dashboard.
+
+## Dataset and Model
+- 1,000 synthetic CSI windows.
+- Each window contains 200 time steps and 30 subcarriers.
+- Features: amplitude and phase.
+- Input shape: (200, 30, 2).
+- Dataset split: 70% training, 15% validation and 15% testing.
+- Reported test accuracy: 98% on held-out synthetic data.
+
+**Important:** These results are from synthetic CSI data and do not represent real-world ESP32 sensing accuracy.
+
+## Software Testing
+The Flask API accepts raw synthetic CSI windows and performs preprocessing and model inference.
+
+A separate API smoke test evaluated 25 generated windows. The observed result was 23/25 correct (92%) in that test run.
+
+## Hardware Architecture (Proposed)
+- ESP32-C6 #1: Wi-Fi receiver and MPU6050 sensor hub.
+- ESP32-C6 #2: CSI processing and digital signal processing.
+- ESP32-C6 #3: Proposed CNN-LSTM processing node.
+- Wi-Fi router: Wireless signal environment.
+- MPU6050: Additional motion measurements.
+
+Physical integration, live CSI collection and embedded CNN-LSTM deployment remain to be validated.
+
+## Project Structure
+```text
+WiFi_Sensing_Project/
+├── dashboard/
+├── data/
+├── model/
+├── processing/
+├── results/
+├── simulation/
+├── add_temporal_voting.py
+├── fix_empty_prediction.py
+└── README.md
+```
 
 ## How to Run
 
-To be added.
+Install required Python packages:
+```bash
+pip install numpy pandas scikit-learn tensorflow flask streamlit matplotlib plotly
+```
 
-The hardware setup, CSI data collection, preprocessing, CNN + LSTM model integration and dashboard implementation will be documented as the project progresses.
+Generate synthetic data:
+```bash
+python data/generate_csi.py
+```
+
+Process CSI signals:
+```bash
+python processing/signal_analysis.py
+```
+
+Prepare the dataset:
+```bash
+python model/prepare_dataset.py
+```
+
+Train the model:
+```bash
+python model/train_model.py
+```
+
+Start the Flask prediction server:
+```bash
+python -u model/prediction_server.py
+```
+
+In another terminal, start the dashboard:
+```bash
+python -m streamlit run dashboard/app.py
+```
+
+Run the API test while Flask is running:
+```bash
+python model/test_prediction_api.py
+```
+
+Run the room simulation:
+```bash
+python -m http.server 8000 --directory simulation
+```
+
+Open:
+http://127.0.0.1:8000/room_simulation_ai_stable.html
+
+## Project Limitations
+- Current model evaluation uses synthetic CSI data.
+- Real ESP32 CSI collection has not yet been validated.
+- CNN-LSTM deployment on ESP32-C6 requires embedded optimisation and testing.
+- Hardware architecture is a proposed prototype design.
+
+## Future Scope
+- Integrate actual ESP32-C6 CSI collection.
+- Validate the system using real indoor movement data.
+- Optimise the CNN-LSTM for edge deployment.
+- Improve activity recognition and alert generation.
+
+## Team Members
+
+| No. | Name | Roll Number |
+|---|---|---|
+| 1 | Ragul S | 7376251MZ140 |
+| 2 | Sudiksha M | 7376251MZ154 |
+| 3 | Gowtham M | 7376251MZ118 |
+| 4 | Gowtham L | 7376251MZ117 |
+| 5 | Gowtham S | 7376251MZ119 |
+| 6 | Sanjay Kanna M | 7376251MZ147 |
+
+## Repository
+https://github.com/ragulsankar812-dev/wifi-csi-smart-home-monitoring
