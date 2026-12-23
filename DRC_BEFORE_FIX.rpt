@@ -1,0 +1,70 @@
+** Drc report for CSI_Carrier.kicad_pcb **
+** Created on 2026-12-22T23:13:20 **
+** Report includes: Errors, Warnings **
+
+** Found 11 DRC violations **
+[clearance]: Clearance violation ( clearance 0.2500 mm; actual 0.0850 mm)
+    Local override; error
+    @(61.3900 mm, 43.9400 mm): PTH pad 12 [GND] of J8
+    @(58.0000 mm, 45.0000 mm): Track [UART_U3_TX_U2_RX] on B.Cu, length 22.0000 mm
+[shorting_items]: Items shorting two nets (nets UART_U2_TX_U1_RX and BTN)
+    Local override; error
+    @(40.5000 mm, 48.0000 mm): Via [UART_U2_TX_U1_RX] on F.Cu - B.Cu
+    @(40.5000 mm, 41.4000 mm): Track [BTN] on F.Cu, length 19.1000 mm
+[tracks_crossing]: Tracks crossing
+    Local override; error
+    @(1.0000 mm, 84.0000 mm): Track [UART_U1_TX_U2_RX] on B.Cu, length 41.0000 mm
+    @(40.5000 mm, 85.0000 mm): Track [UART_U2_TX_U1_RX] on B.Cu, length 37.0000 mm
+[tracks_crossing]: Tracks crossing
+    Local override; error
+    @(38.6100 mm, 49.0200 mm): Track [+5V] on F.Cu, length 2.5900 mm
+    @(40.5000 mm, 41.4000 mm): Track [BTN] on F.Cu, length 19.1000 mm
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)
+    Rule: board setup constraints hole; error
+    @(-5.0000 mm, 43.9400 mm): Track [UART_U1_TX_U2_RX] on B.Cu, length 26.5600 mm
+    @(-6.5000 mm, 66.0000 mm): NPTH pad of H6
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)
+    Rule: board setup constraints hole; error
+    @(2.5000 mm, 26.1600 mm): Track [I2C_SDA] on F.Cu, length 16.1600 mm
+    @(3.5000 mm, 16.5000 mm): NPTH pad of H1
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.1750 mm)
+    Rule: board setup constraints edge; error
+    @(-3.0000 mm, 29.0000 mm): Segment on Edge.Cuts
+    @(-9.3900 mm, 28.7000 mm): Track [I2C_SCL] on F.Cu, length 7.8900 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.1750 mm)
+    Rule: board setup constraints edge; error
+    @(-3.0000 mm, 29.0000 mm): Segment on Edge.Cuts
+    @(-1.5000 mm, 28.7000 mm): Track [I2C_SCL] on F.Cu, length 3.0000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.3750 mm)
+    Rule: board setup constraints edge; error
+    @(0.0000 mm, 70.0000 mm): Segment on Edge.Cuts
+    @(-5.0000 mm, 70.5000 mm): Track [UART_U1_TX_U2_RX] on B.Cu, length 3.5000 mm
+[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.5000 mm; actual 0.3750 mm)
+    Rule: board setup constraints edge; error
+    @(0.0000 mm, 29.0000 mm): Segment on Edge.Cuts
+    @(-1.5000 mm, 70.5000 mm): Track [UART_U1_TX_U2_RX] on B.Cu, length 2.5000 mm
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(-3.0000 mm, 74.0000 mm): Segment on Edge.Cuts
+    @(-20.5000 mm, 80.0000 mm): PCB text 'DO NOT CUT - UART1 ROUTES CROSS TABS' on F.Silkscreen
+
+** Found 2 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(-9.3900 mm, 51.5600 mm): PTH pad 15 [GND] of J5
+    @(0.5000 mm, 14.0000 mm): Zone 'GND_TOP_PLANE' [GND] on F.Cu, priority 0
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 14.0000 mm): Zone 'GND_TOP_PLANE' [GND] on F.Cu, priority 0
+    @(61.3900 mm, 51.5600 mm): PTH pad 15 [GND] of J8
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

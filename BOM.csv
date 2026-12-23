@@ -1,0 +1,18 @@
+﻿Reference,Value / description,Qty,Footprint,Notes
+J1,"16-way female socket, 2.54 mm",1,CSI_Carrier:PinSocket_1x16_P2.54mm_Vertical,U2 CSI capture/DSP – DevKitC-1 J1 row
+J3,"16-way female socket, 2.54 mm",1,CSI_Carrier:PinSocket_1x16_P2.54mm_Vertical,U2 CSI capture/DSP – DevKitC-1 J3 row
+J5,"16-way female socket, 2.54 mm",1,CSI_Carrier:PinSocket_1x16_P2.54mm_Vertical,U1 receiver – DevKitC-1 J1 row
+J6,"16-way female socket, 2.54 mm",1,CSI_Carrier:PinSocket_1x16_P2.54mm_Vertical,U1 receiver – DevKitC-1 J3 row
+J7,"16-way female socket, 2.54 mm",1,CSI_Carrier:PinSocket_1x16_P2.54mm_Vertical,U3 CNN-LSTM – DevKitC-1 J1 row
+J8,"16-way female socket, 2.54 mm",1,CSI_Carrier:PinSocket_1x16_P2.54mm_Vertical,U3 CNN-LSTM – DevKitC-1 J3 row
+J4,"8-way female socket, 2.54 mm",1,CSI_Carrier:PinSocket_1x08_P2.54mm_Horizontal,"GY-521 / MPU6050: VCC, GND, SCL, SDA, XDA, XCL, AD0, INT"
+C1,"100 nF, X7R, 0603",1,CSI_Carrier:C_0603_1608Metric,3V3 high-frequency bypass
+C2,"10 uF, X7R, 0603",1,CSI_Carrier:C_0603_1608Metric,3V3 bulk bypass
+R1,"4.7 kΩ, 1%, 0603",1,CSI_Carrier:R_0603_1608Metric,SDA pull-up; DNP if GY-521 already has pull-ups
+R2,"4.7 kΩ, 1%, 0603",1,CSI_Carrier:R_0603_1608Metric,SCL pull-up; DNP if GY-521 already has pull-ups
+R3,"1 kΩ, 0603",1,CSI_Carrier:R_0603_1608Metric,Sensing LED current limiter
+R4,"10 kΩ, 0603",1,CSI_Carrier:R_0603_1608Metric,GPIO11 pause button pull-up
+D1,"Green LED, 0603",1,CSI_Carrier:LED_0603_1608Metric,Sensing/status indicator
+SW1,"6 mm tactile pushbutton, 4-pad",1,CSI_Carrier:SW_PUSH_6mm,"Pause/resume, active-low on GPIO11"
+TP1-TP5,1.0 mm SMD test pads,5,CSI_Carrier:TestPoint_Pad_D1.0mm,"5V, 3V3, GND, SDA, SCL"
+H1-H10,"M3 NPTH mounting hole, 3.2 mm",10,CSI_Carrier:MountingHole_3.2mm_M3,Mechanical mounting

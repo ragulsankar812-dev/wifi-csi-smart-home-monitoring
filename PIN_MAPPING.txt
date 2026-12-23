@@ -1,0 +1,22 @@
+CSI Carrier v4.0 — pin mapping
+
+U1 (Receiver + IMU hub)
+  DevKit J1.5 GPIO6 <- MPU6050 SDA (J4.4)
+  DevKit J1.6 GPIO7 <- MPU6050 SCL (J4.3)
+  DevKit J1.12 GPIO2 TX -> U2 GPIO3 RX (UART1)
+  DevKit J1.13 GPIO3 RX <- U2 GPIO2 TX (UART1)
+
+U2 (CSI capture / DSP)
+  DevKit J1.12 GPIO2 TX -> U1 GPIO3 RX (UART1)
+  DevKit J1.13 GPIO3 RX <- U1 GPIO2 TX (UART1)
+  DevKit J1.7 GPIO0 TX -> U3 GPIO1 RX (UART2)
+  DevKit J1.8 GPIO1 RX <- U3 GPIO0 TX (UART2)
+  DevKit J1.10 GPIO10 -> R3/D1 status LED
+  DevKit J1.11 GPIO11 <- SW1 pause button, R4 10k pull-up (non-strapping GPIO)
+  DevKit J1.1 3V3 -> carrier +3V3 zone; J1.14 5V -> TP1 only; GND -> common GND plane
+
+U3 (CNN-LSTM)
+  DevKit J1.7 GPIO0 TX -> U2 GPIO1 RX (UART2)
+  DevKit J1.8 GPIO1 RX <- U2 GPIO0 TX (UART2)
+
+Power: each DevKit uses its own USB-C power/data cable. Common ground and UART links are on the carrier. Do not tie 5V or 3V3 outputs between DevKits.

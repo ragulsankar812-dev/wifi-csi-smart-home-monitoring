@@ -1,0 +1,16 @@
+CSI_CARRIER_V4 — DRC REPAIR STATUS
+
+Applied PCB edits based on DRC_BEFORE_FIX.rpt:
+- Re-routed BTN on B.Cu to avoid the +5V crossing and UART via.
+- Re-routed U2<->U1 UART leg to avoid the UART track crossing.
+- Moved U3<->U2 UART horizontal segment clear of J8 pad 12.
+- Re-routed U1<->U2 UART path around H6 and away from the board-edge notch.
+- Re-routed I2C_SCL around the Edge.Cuts notch.
+- Moved I2C_SDA vertical segment clear of H1.
+- Added explicit GND links for J5 pad 15 and J8 pad 15.
+- Shortened/repositioned the silkscreen warning.
+
+IMPORTANT VALIDATION LIMITATION:
+KiCad's native ERC/DRC executable was not available in this execution environment.
+This file is not a KiCad-generated post-fix DRC report. Open the project in KiCad, refill zones (B),
+run DRC, and review any new findings before fabrication.

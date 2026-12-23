@@ -1,0 +1,6 @@
+﻿Item,Specification,Qty,Where / purpose,Notes
+ESP32-C6-DevKitC-1 (confirm revision),Complete Espressif DevKit board; 8 MB flash if N8 variant,3,"U1 receiver, U2 CSI capture/DSP, U3 CNN-LSTM",One pair of 1x16 sockets per board; v1.2 mechanical spacing set to 22.22 mm
+Wi-Fi router / access point,2.4 GHz Wi-Fi; fixed channel preferred for controlled CSI capture,1,Wireless RF source,External equipment; no physical router connection to carrier
+USB-C data cable,USB-C data + power capable,3,Independent power/programming for each DevKit,Power all three nodes during operation; the carrier does not tie their 5V/3V3 rails together
+GY-521 / MPU6050 module,6-axis accelerometer + gyroscope breakout,1,U1 sensor interface at J4,Power from carrier 3V3 plane; verify module pull-ups before fitting R1/R2
+CSI carrier PCB,"2-layer FR4; sockets, 3V3 top plane, GND bottom plane",1,Mechanical and wired interconnect carrier,Refill zones and run ERC/DRC in KiCad before fabrication
